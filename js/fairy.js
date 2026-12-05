@@ -82,6 +82,10 @@ const SHAPES = {
   ghost:   { d:'M24 64 C24 40 40 22 60 22 C80 22 96 40 96 64 L96 100 C92 106 88 98 84 98 C80 98 78 106 72 106 C66 106 64 98 60 98 C56 98 54 106 48 106 C42 106 40 98 36 98 C32 98 28 106 24 100Z', face:[60,60,1], feet:false, hands:[24,96,72] },
   tall:    { d:'M60 22 C82 22 92 44 92 66 C92 92 80 108 60 108 C40 108 28 92 28 66 C28 44 38 22 60 22Z', face:[60,70,0.9], feet:true, hands:[28,92,78] },
   prism:   { d:'M60 18 C64 18 66 22 68 26 L100 90 C104 98 100 104 92 104 L28 104 C20 104 16 98 20 90 L52 26 C54 22 56 18 60 18Z', face:[60,76,0.85], feet:true, hands:null },
+  fir:     { d:'M60 12 C63 12 65 16 67 20 L84 44 C86 48 83 51 78 51 L91 70 C93 74 90 77 85 77 L99 96 C102 102 97 105 91 105 L29 105 C23 105 18 102 21 96 L35 77 C30 77 27 74 29 70 L42 51 C37 51 34 48 36 44 L53 20 C55 16 57 12 60 12Z', face:[60,72,0.82], feet:true, hands:null },
+  snowman: { d:'M60 16 C76 16 86 28 86 42 C86 50 82 56 78 60 C92 66 100 78 100 88 C100 102 84 110 60 110 C36 110 20 102 20 88 C20 78 28 66 42 60 C38 56 34 50 34 42 C34 28 44 16 60 16Z', face:[60,42,0.72], feet:false, hands:[20,100,84] },
+  ginger:  { d:'M60 14 C72 14 80 22 80 34 C80 40 78 44 74 47 L95 52 C104 54 104 68 95 68 L80 66 L86 98 C88 107 77 110 72 103 L60 86 L48 103 C43 110 32 107 34 98 L40 66 L25 68 C16 68 16 54 25 52 L46 47 C42 44 40 40 40 34 C40 22 48 14 60 14Z', face:[60,34,0.6], feet:false, hands:null },
+  candle:  { d:'M42 42 C42 37 48 35 60 35 C72 35 78 37 78 42 L79 99 C79 105 72 108 60 108 C48 108 41 105 41 99Z', face:[60,70,0.78], feet:false, hands:[40,80,78] },
   egg:     { d:'M60 18 C84 18 98 52 98 76 C98 96 82 108 60 108 C38 108 22 96 22 76 C22 52 36 18 60 18Z', face:[60,74,0.95], feet:true, hands:null },
 };
 
@@ -174,6 +178,12 @@ function accessory(acc, sp, g){
     case 'nightcap': return `<path d="M34 40 C36 14 70 6 88 22 C96 30 100 40 102 50 C94 36 82 30 72 30 C60 30 46 34 34 40Z" fill="#b9c4ff"/><circle cx="103" cy="52" r="6" fill="#fff"/><path d="M34 40 C50 32 70 30 86 34" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>`;
     case 'crack': return `<path d="M30 60 L42 54 L50 62 L60 52 L70 62 L80 54 L90 60" stroke="${c3}" stroke-width="2.5" fill="none" stroke-linejoin="round"/>`;
     case 'hakase': return `<g><path d="M30 34 L60 20 L90 34 L60 46Z" fill="#6b5fa0"/><rect x="48" y="36" width="24" height="10" rx="3" fill="#6b5fa0"/><path d="M88 34 L92 50" stroke="#ffd36b" stroke-width="2.5"/><circle cx="92" cy="52" r="3.5" fill="#ffd36b"/></g>`;
+    case 'xmasdeco': return `<g class="twinkle"><circle cx="48" cy="44" r="4" fill="#ff6b7a"/><circle cx="70" cy="60" r="4" fill="#ffd36b"/><circle cx="40" cy="86" r="4.5" fill="#8ab8ff"/><circle cx="82" cy="88" r="4.5" fill="#ff9cd0"/></g><path d="M38 56 Q60 66 82 58 M30 80 Q60 92 90 82" stroke="#fff6c2" stroke-width="2.4" fill="none" stroke-dasharray="1 6" stroke-linecap="round"/><path d="M60 0 l3.5 7.5 8 1 -6 5.5 1.6 8 -7.1 -4 -7.1 4 1.6 -8 -6 -5.5 8 -1Z" fill="#ffd84d" stroke="#f5b800" stroke-width="1.2" class="glow-dot"/>`;
+    case 'snowman': return `<path d="M36 58 C48 66 72 66 84 58 L86 66 C72 74 48 74 34 66Z" fill="#ff7a8a"/><path d="M76 64 L84 84 L76 86 L70 66Z" fill="#ff5e72"/><circle cx="60" cy="80" r="3.5" fill="#6b5fa0"/><circle cx="60" cy="94" r="3.5" fill="#6b5fa0"/><path d="M40 20 L80 20 L76 4 L44 4Z" fill="#5c5f7a"/><rect x="34" y="18" width="52" height="6" rx="3" fill="#4a4d66"/><rect x="44" y="12" width="32" height="4" fill="#ff7a8a"/>`;
+    case 'antlers': return `<g stroke="#a8784a" stroke-width="4.5" stroke-linecap="round" fill="none"><path d="M44 30 C40 18 34 12 26 8 M38 18 C32 18 28 22 26 26 M34 12 C34 6 30 2 28 0"/><path d="M76 30 C80 18 86 12 94 8 M82 18 C88 18 92 22 94 26 M86 12 C86 6 90 2 92 0"/></g><ellipse cx="30" cy="40" rx="9" ry="5" fill="#d9a77a" transform="rotate(-30 30 40)"/><ellipse cx="90" cy="40" rx="9" ry="5" fill="#d9a77a" transform="rotate(30 90 40)"/><circle cx="60" cy="74" r="6.5" fill="#ff4d5e" class="glow-dot" style="filter:drop-shadow(0 0 4px #ff8a96)"/><circle cx="58" cy="72" r="2" fill="#fff" opacity=".8"/>`;
+    case 'icing': return `<g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M88 55 l3 4 3 -4 3 4 M27 55 l3 4 3 -4 3 4 M40 94 l3 4 3 -4 3 4 M71 94 l3 4 3 -4 3 4"/></g><circle cx="60" cy="58" r="3.6" fill="#ff6b7a"/><circle cx="60" cy="70" r="3.6" fill="#8fdc9a"/><circle cx="60" cy="82" r="3.6" fill="#ffd36b"/>`;
+    case 'santahat': return `<path d="M30 38 C30 18 52 4 72 10 C86 14 96 24 100 34 C92 30 84 30 80 32 C66 28 46 30 30 38Z" fill="#ff4d5e"/><circle cx="101" cy="36" r="7" fill="#fff"/><path d="M26 40 C46 28 74 28 94 38 C96 44 92 48 88 46 C70 38 48 38 32 46 C28 48 24 44 26 40Z" fill="#fff"/><path d="M34 84 C40 104 80 104 86 84 C80 92 72 96 60 96 C48 96 40 92 34 84Z" fill="#fff" opacity=".95"/>`;
+    case 'flame': return `<path d="M60 35 L60 26" stroke="#6b5fa0" stroke-width="2"/><g class="flicker"><path d="M60 2 C68 12 70 20 66 26 C64 30 56 30 54 26 C50 20 52 12 60 2Z" fill="#ffd36b"/><path d="M60 12 C64 18 64 22 62 25 C60 27 58 26 57 24 C56 20 57 16 60 12Z" fill="#fff6c2"/></g><circle cx="60" cy="18" r="14" fill="#fff3b0" opacity=".35" class="glow-dot"/><path d="M44 42 C44 50 48 54 48 58 C48 62 52 62 52 58 C52 52 50 46 52 40" fill="#fff8ec" stroke="#ffe6c4" stroke-width="1"/>`;
     case 'cherry': return `<circle cx="62" cy="30" r="9" fill="#ff5e7e"/><ellipse cx="59" cy="27" rx="3" ry="2" fill="#fff" opacity=".8"/><path d="M62 22 C62 14 68 10 72 8" stroke="#6b9b4c" stroke-width="2" fill="none"/>`;
     default: return '';
   }
@@ -265,7 +275,7 @@ window.fairySVG = function(sp, opt = {}){
       if (S.d && !S.bubble) body += `<path d="${S.d}" fill="url(#${g}b)" opacity=".28" style="mix-blend-mode:multiply"/>`;
       // ハイライト
       if (S.d && !S.bubble) {
-        const len = ['prism','cube','pudding'].includes(sp.shape) ? 3.2 : 4.6;
+        const len = ['prism','cube','pudding','ginger','candle'].includes(sp.shape) ? 3.2 : 4.6;
         const f = pathFur(S.d, len);
         body += furSvg(f, sp.c1, sp.c2);
         if (sp.acc === 'none' && !S.cap) {

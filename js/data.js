@@ -8,6 +8,7 @@ window.FAMILIES = {
   sweet:   { name: '食べ物・お菓子', color: '#ffd9e6', icon: '🍮' },
   mystery: { name: '不思議・未知',   color: '#e6d6ff', icon: '🔮' },
   molecule:{ name: '分子・結晶',     color: '#fff1c2', icon: '⚛️' },
+  xmas:    { name: 'クリスマス', color: '#ffd6d6', icon: '🎄', season: true },
 };
 
 window.SPECIES = [
@@ -175,6 +176,25 @@ window.SPECIES = [
   { id:'m_he', name:'ふうせん He', fam:'molecule', shape:'mol_he', c1:'#ffe6f7', c2:'#fff8fd', c3:'#ff9cd0', acc:'none', eyes:'big', formula:'He', kind:'単原子分子（貴ガス）',
     pers:'マイペース。だれとも手をつながず、ふわふわ浮かぶ', food:'ひろい空', ability:'風船をうかせる',
     fact:{ s:'ヘリウムは空気よりずっと軽いので、ヘリウムを入れた風船は浮かびます。ほかの元素とほとんど結びつかない「貴ガス」の仲間です。', d:'ヘリウム原子は、いちばん外側の電子がちょうどいっぱいなので、ほかの原子と手をつなぐ必要がありません。だから原子1つのまま気体になっています（単原子分子）。吸うと声が変わって聞こえますが、酸素が足りなくなって危ないので、まねしないでね。', line:'ぼく、ひとりでも へいきなんだ〜' } },
+  // ---------- クリスマス（12/1〜12/25に会える。毎年また来るよ） ----------
+  { id:'x_momi', name:'もみのきぽ', fam:'xmas', shape:'fir', c1:'#8fdc9a', c2:'#e6ffe8', c3:'#3fa860', acc:'xmasdeco', eyes:'sparkle', season:'xmas',
+    pers:'みんなを集めて、きらきら照らすのが好き', food:'雪どけ水', ability:'まわりに小さな光をともす',
+    fact:{ s:'もみの木は、冬でも葉が落ちない「常緑樹」です。寒い冬でも緑のままなので、クリスマスツリーに選ばれてきました。', d:'もみの木の葉は細い針のような形で、表面がろうのような層でおおわれています。水分が逃げにくく、寒さや乾燥に強いので、一年中葉をつけていられます。', line:'ふゆでも ずっと みどりだよ！' } },
+  { id:'x_yuki', name:'ゆきだるまる', fam:'xmas', shape:'snowman', c1:'#ffffff', c2:'#ffffff', c3:'#cfe4ff', acc:'snowman', eyes:'big', season:'xmas',
+    pers:'寒いのが大好き。でも心はぽかぽか', food:'かき氷', ability:'さわった所に雪の結晶を咲かせる',
+    fact:{ s:'雪は白く見えますが、雪の結晶ひとつひとつは透明な氷です。小さな結晶がいろいろな向きに光をはね返すので、白く見えるんです。', d:'光がいろいろな方向に散らばることを「乱反射」といいます。かき氷やあわが白く見えるのも同じしくみです。', line:'ぼく、ほんとは とうめい なんだって！' } },
+  { id:'x_tonakai', name:'トナカイっこ', fam:'xmas', shape:'round', c1:'#e8c39e', c2:'#fff4e8', c3:'#b9875a', acc:'antlers', eyes:'big', season:'xmas',
+    pers:'はりきりや。そりをひくのが夢', food:'こけ', ability:'雪の上をすいすい走る',
+    fact:{ s:'トナカイは、オスもメスも角が生える、めずらしいシカの仲間です。', d:'ほかのシカは、ふつうオスだけに角が生えます。トナカイの角は毎年生えかわります。寒い土地にくらし、雪の下のコケを鼻で掘って食べます。', line:'メスにも つのが あるんだよ！' } },
+  { id:'x_ginger', name:'ジンジャーぽ', fam:'xmas', shape:'ginger', c1:'#d99a62', c2:'#f4cfa4', c3:'#a8673a', acc:'icing', eyes:'big', season:'xmas',
+    pers:'いいにおいで、みんなを笑顔にする', food:'はちみつ', ability:'あまくて あったかい香りを出す',
+    fact:{ s:'クッキーやパンがこんがり茶色くなるのは、熱で糖とたんぱく質が反応する「メイラード反応」のおかげです。', d:'メイラード反応は、焼いたお肉やトースト、コーヒー豆の香ばしい色と香りもつくっています。おいしそうなにおいの正体のひとつです。', line:'こんがりは、かがくの いろ！' } },
+  { id:'x_santa', name:'サンタぽ', fam:'xmas', shape:'round', c1:'#ffd6d6', c2:'#fff4f4', c3:'#ff6b7a', acc:'santahat', eyes:'sparkle', season:'xmas',
+    pers:'人をよろこばせるのが、なによりの楽しみ', food:'ホットココア', ability:'小さなプレゼントをそっと置いていく',
+    fact:{ s:'サンタクロースのお話のもとになったのは、今から1600年以上前の「聖ニコラウス」という人だと言われています。', d:'聖ニコラウスは、こまっている人にこっそり贈り物をしたという言い伝えがあります。その話が国から国へ伝わるうちに、今のサンタクロースの姿になっていきました。', line:'こっそり よろこばせるの、すき！' } },
+  { id:'x_candle', name:'キャンドルん', fam:'xmas', shape:'candle', c1:'#fff1d6', c2:'#ffffff', c3:'#ffc98a', acc:'flame', eyes:'sleepy', season:'xmas',
+    pers:'しずかな夜が好き。そばにいると落ちつく', food:'しずかな時間', ability:'やさしい明かりで部屋をあたためる',
+    fact:{ s:'ろうそくの炎が明るく光るのは、炎の中の小さな「すす（炭素のつぶ）」がとても熱くなって光っているからです。', d:'ろうそくのろうは、熱でとけて芯をのぼり、気体になって燃えます。燃えきらなかった炭素のつぶが高温になって黄色く光ります。炎の根もとの青い部分は、よく燃えているところです。', line:'ひかりの しょうたいは、すすの つぶ' } },
 ];
 
 window.SPECIES_BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
@@ -268,6 +288,7 @@ window.ISLAND_ITEMS = [
   { id:'fountain', name:'ふんすい', price:80, act:'dance' }, { id:'treasure', name:'宝箱', price:90, act:'open' }, { id:'slide', name:'すべり台', price:100, act:'slide' },
   { id:'windmill', name:'風車', price:120, act:'look' }, { id:'rainbow', name:'虹のアーチ', price:150, act:'walk' }, { id:'onsen', name:'温泉', price:200, act:'swim' },
   { id:'ferris', name:'観覧車', price:300, act:'look' },
+  { id:'xmastree', name:'クリスマスツリー', price:0, act:'dance', season:'xmas' },
 ];
 window.ITEM_BY_ID = Object.fromEntries(ISLAND_ITEMS.map(i => [i.id, i]));
 window.UPGRADE_COST = [0, 0, 60, 150];       // Lv2へ 60pt / Lv3へ 150pt
@@ -283,3 +304,7 @@ window.CATEGORIES = [
   { id:'fun', name:'たのしみ', fam:'sweet' },
   { id:'other', name:'そのほか', fam:'sky' },
 ];
+
+// クリスマスの時期（12/1〜12/25）
+window.isXmas = (d = new Date()) => d.getMonth() === 11 && d.getDate() <= 25;
+window.isXmasDay = (d = new Date()) => d.getMonth() === 11 && (d.getDate() === 24 || d.getDate() === 25);

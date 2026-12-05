@@ -116,8 +116,10 @@ function renderTaskBody(){
 
 function pickBirthSpecies(cat){
   const fam = (CATEGORIES.find(c => c.id === cat) || CATEGORIES[5]).fam;
-  let pool = SPECIES.filter(s => s.fam !== 'molecule');
-  if (Math.random() < .55) pool = pool.filter(s => s.fam === fam);
+  let pool = SPECIES.filter(s => s.fam !== 'molecule' && s.fam !== 'xmas');
+  // クリスマスの時期は、クリスマスの子にも会える
+  if (isXmas() && Math.random() < .35) pool = SPECIES.filter(s => s.fam === 'xmas');
+  else if (Math.random() < .55) pool = pool.filter(s => s.fam === fam);
   const unk = pool.filter(s => !S.dex[s.id]);
   if (unk.length && Math.random() < .6) pool = unk;
   return pick(pool);
@@ -188,14 +190,14 @@ window.renderCollection = function(){
     <div class="fam-tabs"><button class="chip ${dexFam==='all'?'on':''}" data-fam="all">すべて</button>${Object.entries(FAMILIES).map(([k,f]) => `<button class="chip ${dexFam===k?'on':''}" data-fam="${k}">${f.icon} ${f.name}</button>`).join('')}</div>
     <div class="dex">${list.map(s => { const d = S.dex[s.id];
       return `<button class="dex-item ${d?'':'unknown'}" data-sp="${s.id}">${d && d.count > 1 ? `<span class="ct">×${d.count}</span>` : ''}<div class="pic">${fairySVG(s, { silhouette: !d })}</div><div class="nm">${d ? esc(s.name) : '？？？'}</div></button>`; }).join('')}</div>
-    <div class="note">シルエットの子は、まだ出会っていない子。どこかでのんびり待っています。</div>`;
+    <div class="note">シルエットの子は、まだ出会っていない子。どこかでのんびり待っています。${dexFam==='xmas'||dexFam==='all' ? '<br>🎄 クリスマスの子は、毎年12/1〜12/25に会えます。一度会えた子は、ずっといっしょです。' : ''}</div>`;
   p.querySelectorAll('[data-fam]').forEach(b => b.onclick = () => { dexFam = b.dataset.fam; renderCollection(); });
   p.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => showDex(b.dataset.sp));
 };
 function showDex(id){
   const s = SPECIES_BY_ID[id], d = S.dex[id];
   if (!d) {
-    const hint = s.fam === 'molecule' ? '合成研究所で見つかるかも。研究メモのヒントを見てね。' : `「${FAMILIES[s.fam].name}」の子。${CATEGORIES.filter(c => c.fam === s.fam).map(c => '「'+c.name+'」').join('')}のタスクのあとに会いやすいみたい。`;
+    const hint = s.fam === 'xmas' ? 'クリスマスの時期（12/1〜12/25）に、タスクのあとで会えるかも。毎年また来てくれるから、あわてなくて大丈夫。' : s.fam === 'molecule' ? '合成研究所で見つかるかも。研究メモのヒントを見てね。' : `「${FAMILIES[s.fam].name}」の子。${CATEGORIES.filter(c => c.fam === s.fam).map(c => '「'+c.name+'」').join('')}のタスクのあとに会いやすいみたい。`;
     openModal(`<div class="dex-hero">${fairySVG(s, { silhouette: true })}</div><h2 style="justify-content:center">？？？</h2><p class="sub" style="text-align:center">${hint}</p>`);
     return;
   }

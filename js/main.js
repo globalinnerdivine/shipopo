@@ -35,6 +35,8 @@ window.updateHomeCard = function(){
   if (!S.fairies.length) msg = `${greet}。ここは粒子の向こうの、しぽぽの世界。`;
   else if (doneToday) msg = `${greet}。きょうは <b>${doneToday}</b> この ふわふわが生まれたよ。`;
   else msg = `${greet}。なにもしない日も、みんなここにいるよ。`;
+  if (isXmasDay()) msg = '🎄 メリークリスマス！ ' + msg;
+  else if (isXmas()) msg = '⛄ クリスマスの季節だね。' + msg;
   document.getElementById('homeCard').innerHTML = `<div class="msg">${msg}</div>${open ? `<button class="btn small" onclick="go('task')">きょうのこと ${open}</button>` : ''}`;
 };
 
@@ -53,6 +55,7 @@ addEventListener('hashchange', () => go(location.hash.slice(1) || 'home', false)
 let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(renderHomeFairies, 300); });
 
 if (!S.welcomed) { ['fuwamoko','shizukun','mebae'].forEach(id => addFairy(id, 'はじめての出会い（ようこそ！）')); S.welcomed = true; save(); }
+if (isXmas()) document.getElementById('world').insertAdjacentHTML('beforeend', `<div class="home-xmas">${itemArt('xmastree')}</div>`);
 renderSeedBar();
 renderHomeFairies();
 go(location.hash.slice(1) || 'home', false);

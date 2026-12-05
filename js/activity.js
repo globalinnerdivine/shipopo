@@ -22,14 +22,14 @@ window.renderActivity = function(){
   p.innerHTML = `<h2>🛁 あそぶ</h2>
     <p class="sub">毎日の行動を、妖精といっしょに楽しい時間に。記録はするけど、比べたり評価したりはしません。</p>
     <div class="act-pick">
-      <button class="act-card" id="goBath"><div class="ic">🛁</div><div class="t">おふろぽーん！</div><div class="d">おふろからあがったらポチッ。${POINT_RULES.bath}ptもらえるよ。</div></button>
+      <button class="act-card" id="goBath"><div class="ic">🛁</div><div class="t">おふろぽーん！</div>${S.bathStart ? `<div class="bath-now">♨ ${hhmm(S.bathStart)} から入浴中</div>` : ''}<div class="d">おふろからあがったらポチッ。${POINT_RULES.bath}ptもらえるよ。</div></button>
       <button class="act-card" id="goRun"><div class="ic">🏃</div><div class="t">ぽぽぽラン！</div><div class="d">GPSで走ったきょりをはかって、100mごとに${POINT_RULES.runPer100m}pt。</div></button>
     </div>
     <h3>いっしょに行く子</h3>
     <div class="row" id="buddyRow">${(own.length ? own : ['shizukun']).slice(-10).map(id => `<button class="chip ${pickedSp.id===id?'on':''}" data-bud="${id}"><span style="width:26px;height:26px;display:inline-block">${fairySVG(SPECIES_BY_ID[id])}</span>${esc(SPECIES_BY_ID[id].name)}${own.length?'':'（おきゃくさん）'}</button>`).join('')}</div>
     <h3>これまでの記録</h3>
     <div class="hist">${[...S.bath.map(x => ({...x, k:'bath'})), ...S.runs.map(x => ({...x, k:'run'}))].sort((a,b) => b.at - a.at).slice(0, 12).map(x =>
-      x.k === 'bath' ? `<div><span>🛁 ${fmtDate(x.at)} おふろ</span><span>${hhmm(x.at)} にあがったよ${x.pt ? ' ✨+' + x.pt : ''}</span></div>`
+      x.k === 'bath' ? `<div><span>🛁 ${fmtDate(x.at)} おふろ</span><span>${x.start ? hhmm(x.start) + '〜' : ''}${hhmm(x.at)} にあがった ・ <b>${durText(x.sec)}</b>${x.pt ? ' ✨+' + x.pt : ''}</span></div>`
       : `<div><span>🏃 ${fmtDate(x.at)} ラン</span><span>${mmss(x.sec)}${x.km ? ' ・ ' + x.km + 'km' : ''}</span></div>`).join('') || '<div><span>まだ記録はありません。気が向いたときにどうぞ。</span></div>'}</div>`;
   $('#goBath').onclick = startBath;
   $('#goRun').onclick = startRun;
@@ -39,12 +39,14 @@ window.renderActivity = function(){
 // =========================================================
 // おふろぽーん！
 // =========================================================
+const durText = sec => sec == null ? '時間はひみつ' : sec < 60 ? '1分未満' : sec < 3600 ? `${Math.round(sec / 60)}分` : `${Math.floor(sec / 3600)}時間${Math.round(sec % 3600 / 60)}分`;
 function startBath(){
   clearLoops(); mode = 'bath'; if (window.BGM) BGM.follow('activity-bath');
   const sp = pickedSp || buddy().sp;
   const p = $('#activityPanel');
+  const inBath = !!S.bathStart;
   p.innerHTML = `<h2>🛁 おふろぽーん！</h2>
-    <p class="sub">おふろに入ったら、あがったときに下のボタンをポチッ。${POINT_RULES.bath}pt もらえます。<br>きょうのポイント：${bathToday()} / ${POINT_RULES.bathPerDay} 回</p>
+    <p class="sub">入るときと、あがったときに、それぞれポチッ。入っていた時間がわかります。あがると ${POINT_RULES.bath}pt。<br>きょうのポイント：${bathToday()} / ${POINT_RULES.bathPerDay} 回</p>
     <div class="scene bath" id="bScene">
       <div class="tiles"></div><div class="floor"></div>
       <div class="faucet"></div><div class="stream" id="bStream"></div>
@@ -53,38 +55,62 @@ function startBath(){
       <div class="surface" id="bSurf"></div>
       <div class="tubfront"></div><div class="feetL"></div><div class="feetR"></div>
     </div>
-    <div class="timer-big" id="bTime" style="font-size:18px;opacity:.6">いま ${hhmm(Date.now())}</div>
-    <div class="ctrl"><button class="btn soft" id="bBack">もどる</button><button class="btn mint big pochi" id="bOut">🛁 おふろあがった！ポチッ</button></div>
+    <div class="bath-clock" id="bTime"></div>
+    <div class="ctrl" id="bCtrl"></div>
     <div id="bFact" style="margin-top:12px"></div>`;
   const F = $('#bF'), scene = $('#bScene');
-  $('#bBack').onclick = renderActivity;
   const T = (ms, fn) => loops.push(setTimeout(fn, ms));
-  // 1. 浴室へ歩いてくる
   T(60, () => { F.style.left = 'calc(50% - 210px)'; });
-  // 2. お湯が注がれる
-  T(2300, () => { F.classList.remove('walk'); $('#bStream').classList.add('on'); $('#bWater').classList.add('fill'); sfx('splash'); });
-  // 3. 湯船にぴょん
-  T(3200, () => { F.classList.add('hop'); F.style.left = 'calc(50% - 48px)'; F.style.bottom = 'calc(16% + 50px)'; });
-  T(4100, () => { F.classList.remove('hop'); sfx('splash'); ripple(); ripple(); $('#bSurf').classList.add('on'); });
-  T(5600, () => { $('#bStream').classList.remove('on'); });
-  // 4. ぷかぷか・あわ・湯気
-  T(5800, () => {
-    F.classList.add('floating');
-    loops.push(setInterval(() => bubble(), 420));
-    loops.push(setInterval(() => steam(), 800));
-    loops.push(setInterval(() => ripple(), 1800));
-  });
-  // 5. 目を閉じてリラックス → タオルをのせる
-  T(7500, () => { F.querySelector('.inner').innerHTML = fairySVG(sp, { mood: 'sleep' }); });
-  T(8600, () => { const t = $('#bTowel'); t.classList.add('on'); t.style.top = '-2px'; sfx('soft'); });
-  T(9400, () => {
-    const i = Math.floor(Math.random() * BATH_FACTS.length); const f = BATH_FACTS[i]; learnFact('bath:' + i);
-    $('#bFact').innerHTML = `<div class="fact-card"><span class="tag">おふろの科学</span><b>${esc(f.t)}</b>　${esc(f.s)}<div class="line">「${esc(f.line)}」</div></div>`;
-  });
-  // タイマー（任意）
-  const t0 = Date.now();
-  tick = setInterval(() => { $('#bTime').textContent = 'いま ' + hhmm(Date.now()); }, 5000);
+  T(2300, () => F.classList.remove('walk'));
 
+  function showClock(){
+    const el = $('#bTime'); if (!el) return;
+    if (S.bathStart) { const sec = (Date.now() - S.bathStart) / 1000; el.innerHTML = `<small>${hhmm(S.bathStart)} から入っているよ</small><b>${durText(sec)}</b>`; }
+    else el.innerHTML = `<small>いま</small><b>${hhmm(Date.now())}</b>`;
+  }
+  showClock(); tick = setInterval(showClock, 5000);
+
+  function controls(){
+    const c = $('#bCtrl');
+    if (S.bathStart) {
+      c.innerHTML = `<button class="btn soft" id="bBack">もどる</button><button class="btn mint big pochi" id="bOut">✨ おふろあがった！ポチッ</button>`;
+      $('#bOut').onclick = () => {
+        const sec = Math.round((Date.now() - S.bathStart) / 1000);
+        if (sec > 3 * 3600) askDuration('入りはじめてから、とても長い時間がたっているよ。どのくらい入っていた？');
+        else finish(sec, S.bathStart);
+      };
+    } else {
+      c.innerHTML = `<button class="btn soft" id="bBack">もどる</button><button class="btn soft" id="bAlready">もうあがった</button><button class="btn mint big pochi" id="bIn">🛁 いまから入る！ポチッ</button>`;
+      $('#bIn').onclick = () => { S.bathStart = Date.now(); save(); sfx('splash'); toast('いってらっしゃい♨ あがったら「あがった！」をポチッ'); showClock(); controls(); soak(0); };
+      $('#bAlready').onclick = () => askDuration('おつかれさま！ どのくらい入っていた？');
+    }
+    $('#bBack').onclick = renderActivity;
+  }
+  function askDuration(msg){
+    openModal(`<h2>🛁 ${msg}</h2><div class="row" style="margin-top:12px;justify-content:center">${[5,10,15,20,30,45,60].map(m => `<button class="chip" data-min="${m}">${m}分</button>`).join('')}<button class="chip" data-min="0">わからない</button></div>`, c => {
+      c.querySelectorAll('[data-min]').forEach(b => b.onclick = () => { const m = +b.dataset.min; closeModal(); finish(m ? m * 60 : null, m ? Date.now() - m * 60000 : null); });
+    });
+  }
+  // おゆにつかるアニメーション
+  function soak(delay){
+    T(delay + 100, () => { F.classList.remove('walk'); F.style.left = 'calc(50% - 210px)'; $('#bStream').classList.add('on'); $('#bWater').classList.add('fill'); sfx('splash'); });
+    T(delay + 1000, () => { F.classList.add('hop'); F.style.left = 'calc(50% - 48px)'; F.style.bottom = 'calc(16% + 50px)'; });
+    T(delay + 1900, () => { F.classList.remove('hop'); sfx('splash'); ripple(); ripple(); $('#bSurf').classList.add('on'); });
+    T(delay + 3400, () => { $('#bStream').classList.remove('on'); });
+    T(delay + 3600, () => {
+      F.classList.add('floating');
+      loops.push(setInterval(() => bubble(), 420));
+      loops.push(setInterval(() => steam(), 800));
+      loops.push(setInterval(() => ripple(), 1800));
+    });
+    T(delay + 5300, () => { F.querySelector('.inner').innerHTML = fairySVG(sp, { mood: 'sleep' }); });
+    T(delay + 6400, () => { const t = $('#bTowel'); t.classList.add('on'); t.style.top = '-2px'; sfx('soft'); });
+    T(delay + 7200, () => {
+      if ($('#bFact').innerHTML) return;
+      const i = Math.floor(Math.random() * BATH_FACTS.length); const f = BATH_FACTS[i]; learnFact('bath:' + i);
+      $('#bFact').innerHTML = `<div class="fact-card"><span class="tag">おふろの科学</span><b>${esc(f.t)}</b>　${esc(f.s)}<div class="line">「${esc(f.line)}」</div></div>`;
+    });
+  }
   function bubble(){
     const b = document.createElement('div'); b.className = 'bub';
     const s = rand(8, 18); b.style.width = b.style.height = s + 'px';
@@ -101,14 +127,13 @@ function startBath(){
     r.style.left = `calc(50% + ${rand(-90, 70)}px)`; r.style.bottom = 'calc(16% + 64px)';
     scene.appendChild(r); setTimeout(() => r.remove(), 1600);
   }
-  // 6. お風呂から出てふわふわに
-  $('#bOut').onclick = () => {
-    const sec = Math.round((Date.now() - t0) / 1000);
-    clearLoops();
-    F.classList.remove('floating'); F.classList.add('hop');
+  // お風呂から出てふわふわに
+  function finish(sec, start){
+    clearLoops(); S.bathStart = null;
+    F.classList.remove('floating', 'walk'); F.classList.add('hop');
     F.style.left = 'calc(50% + 100px)'; F.style.bottom = '6%';
     $('#bTowel').style.top = '-80px'; $('#bTowel').classList.remove('on');
-    $('#bOut').disabled = true;
+    $('#bCtrl').innerHTML = '';
     setTimeout(() => {
       F.classList.remove('hop'); F.classList.add('fluffy');
       F.querySelector('.inner').innerHTML = fairySVG(sp, { mood: 'happy' });
@@ -116,16 +141,18 @@ function startBath(){
       sfx('yay'); confetti(scene);
       const big = document.createElement('div'); big.className = 'birth-text pon'; big.style.top = '12%'; big.style.fontSize = '44px'; big.textContent = 'おふろぽーん！';
       scene.appendChild(big);
-      const can = bathToday() < POINT_RULES.bathPerDay;
-      S.bath.push({ at: Date.now(), sec, sp: sp.id, pt: can ? POINT_RULES.bath : 0 }); save();
+      const can = bathToday() < POINT_RULES.bathPerDay, now = Date.now();
+      S.bath.push({ at: now, start: start || null, sec, sp: sp.id, pt: can ? POINT_RULES.bath : 0 }); save();
       if (can) { addPoints(POINT_RULES.bath, 'おふろぽーん！'); addSeeds({ H: 2, O: 1 }); }
       if (!$('#bFact').innerHTML) { const i = Math.floor(Math.random() * BATH_FACTS.length); const f = BATH_FACTS[i]; learnFact('bath:' + i); $('#bFact').innerHTML = `<div class="fact-card"><span class="tag">おふろの科学</span><b>${esc(f.t)}</b>　${esc(f.s)}<div class="line">「${esc(f.line)}」</div></div>`; }
       $('#bFact').insertAdjacentHTML('afterbegin', `<div class="fact-card" style="margin-bottom:10px;text-align:center">ぽかぽか、ふわふわ。${esc(sp.name)}も ごきげんです。${can ? `<div class="seed-gain" style="margin-top:4px">+${POINT_RULES.bath}pt と 元素のたね ${atomSVG('H')}×2 ${atomSVG('O')}×1</div>` : '<div class="sub" style="margin:4px 0 0">きょうのポイントはもう満タン。ぽかぽかの記録はちゃんと残したよ。</div>'}</div>`);
-      $('#bTime').style.opacity = 1; $('#bTime').style.fontSize = '26px'; $('#bTime').textContent = hhmm(Date.now()) + ' にあがったよ 🛁';
-      p.querySelector('.ctrl').innerHTML = `<button class="btn" id="bDone">もどる</button>`;
+      $('#bTime').innerHTML = `<small>${start ? hhmm(start) + ' 〜 ' : ''}${hhmm(now)} にあがったよ 🛁</small><b>${durText(sec)}${sec != null ? ' 入っていたよ' : ''}</b>`;
+      $('#bCtrl').innerHTML = `<button class="btn" id="bDone">もどる</button>`;
       $('#bDone').onclick = renderActivity;
     }, 900);
-  };
+  }
+  controls();
+  if (S.bathStart) soak(2200);
 }
 
 function confetti(scene){

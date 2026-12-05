@@ -18,6 +18,7 @@ window.leaveIsland = () => { clearAll(); document.body.classList.remove('zen'); 
 
 window.renderIsland = function(){
   clearAll();
+  if (isXmas() && !S.island.owned.includes('xmastree')) { S.island.owned.push('xmastree'); save(); }
   const p = $('#islandPanel');
   const size = S.island.size || 1, land = LAND[size];
   p.innerHTML = `
@@ -36,7 +37,7 @@ window.renderIsland = function(){
       <div class="isl-hint" id="iHint">${mode==='view' ? 'パーツや妖精をタップしてみてね' : 'パーツを選んで置こう。ドラッグで動かせるよ'}</div>
       <button class="btn soft small zen-exit" id="iZenExit">もどる</button>
     </div>
-    ${mode === 'edit' ? `<div class="palette glass" id="iPal">${ISLAND_ITEMS.map(it => {
+    ${mode === 'edit' ? `<div class="palette glass" id="iPal">${ISLAND_ITEMS.filter(it => !it.season || isXmas() || S.island.owned.includes(it.id)).map(it => {
       const own = ownedItem(it.id);
       return `<button data-add="${it.id}" class="${own?'':'locked'}">${itemArt(it.id)}<span>${it.name}</span>${own?'':`<em>🔒 ${it.price}pt</em>`}</button>`; }).join('')}</div>`
       : `<div class="isl-foot glass"><span>妖精 ${S.fairies.length}・パーツ ${S.island.items.length}</span><button class="btn small" onclick="go('shop')">✨ おみせ（${S.points}pt）</button></div>`}`;
