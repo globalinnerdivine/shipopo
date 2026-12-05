@@ -43,6 +43,13 @@ setInterval(applyTime, 60000);
   size(); addEventListener('resize', size);
   function spawn(){ return { x: Math.random()*W, y: H*rand(.3,1), r: rand(1.2, 3.4)*devicePixelRatio, vy: -rand(.08,.35)*devicePixelRatio, ph: Math.random()*6.28, sp: rand(.005,.02), hue: pick([330, 270, 190, 50, 150]) }; }
   for (let i = 0; i < 46; i++) ps.push(spawn());
+  const drops = [];
+  window.setWorldWeather = k => { window.__wx = k; };
+  function drawRain(){
+    while (drops.length < 90) drops.push({ x: Math.random()*W, y: Math.random()*H, l: rand(10, 22)*devicePixelRatio, v: rand(8, 14)*devicePixelRatio });
+    c.strokeStyle = 'rgba(170,200,255,.55)'; c.lineWidth = 1.4*devicePixelRatio;
+    for (const d of drops) { d.y += d.v; d.x -= d.v * .15; if (d.y > H) { d.y = -20; d.x = Math.random()*W*1.1; } c.beginPath(); c.moveTo(d.x, d.y); c.lineTo(d.x + d.l * .15, d.y - d.l); c.stroke(); }
+  }
   const flakes = [];
   function drawSnow(){
     while (flakes.length < 70) flakes.push({ x: Math.random()*W, y: -Math.random()*H, r: rand(1.2, 3.2)*devicePixelRatio, vy: rand(.35, 1)*devicePixelRatio, ph: Math.random()*6.28 });
@@ -58,7 +65,9 @@ setInterval(applyTime, 60000);
     const night = world.classList.contains('t-night');
     const extra = Math.min(40, S.fairies.length * 2);
     while (ps.length < 46 + extra) ps.push(spawn());
-    if (isXmas()) drawSnow();
+    const wx = window.__wx || (window.todayWeatherKind && todayWeatherKind());
+    if (isXmas() || wx === 'snow') drawSnow();
+    if (wx === 'rain') drawRain();
     for (const p of ps) {
       p.y += p.vy; p.ph += p.sp; p.x += Math.sin(p.ph) * .3 * devicePixelRatio;
       if (p.y < -10) Object.assign(p, spawn(), { y: H + 10 });

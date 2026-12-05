@@ -568,3 +568,38 @@ button.recipe{cursor:pointer;transition:transform .15s}button.recipe:active{tran
 
 .home-xmas{position:absolute;left:4%;bottom:12%;width:clamp(90px,14vw,170px);height:clamp(90px,14vw,170px);pointer-events:none;filter:drop-shadow(0 6px 10px rgba(80,60,140,.18))}
 .home-xmas svg{width:100%;height:100%;overflow:visible}
+
+/* ===== うらない ===== */
+.ft-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;width:52px;height:52px;border-radius:18px;background:linear-gradient(160deg,#f3e8ff,#ffe6f3);border:1.5px solid #fff;font-size:22px;position:relative;box-shadow:0 4px 12px rgba(170,140,240,.25);line-height:1}
+.ft-btn small{font-size:9px;font-weight:800;color:#8a5fe0;margin-top:2px}
+.ft-btn.new::after{content:'NEW';position:absolute;top:-6px;right:-8px;font-size:8.5px;font-weight:800;color:#fff;background:linear-gradient(90deg,#ff8fc4,#c7a6ff);border-radius:999px;padding:2px 5px;animation:tw 1s ease-in-out infinite alternate}
+.ft-btn.new{animation:bob 2.4s ease-in-out infinite}
+.ft.flip-in{animation:ftFlip .9s cubic-bezier(.3,1.4,.5,1)}
+@keyframes ftFlip{0%{transform:perspective(800px) rotateY(90deg) scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.ft-date{font-size:12px;font-weight:800;color:var(--ink2);text-align:center}
+.ft-mine{margin:8px 0;padding:10px 12px;border-radius:18px;text-align:center;font-size:15px;background:linear-gradient(90deg,#ffe0ee,#fff1d6,#e8f7ff);border:1.5px solid #fff;animation:screenIn .6s}
+.ft-mine b{color:#e8559a}
+.ft-kinen{margin:8px 0 10px;text-align:center;display:flex;flex-wrap:wrap;justify-content:center;gap:5px;align-items:center}
+.ft-kinen small{width:100%;font-size:11px;font-weight:800;color:var(--ink2)}
+.ft-kinen span{background:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:800;color:#6b55c9;box-shadow:0 2px 8px rgba(150,130,200,.18)}
+.ft-luck{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#fbf6ff,#fff6fb);border-radius:20px;padding:10px 12px;border:1.5px solid #fff}
+.ft-fairy{width:78px;height:78px;flex-shrink:0;animation:bob 2.6s ease-in-out infinite}
+.ft-title{font-size:22px;font-weight:800;background:linear-gradient(90deg,#ff8fc4,#b38cff,#6fc8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ft-msg{font-size:13px;line-height:1.6}
+.ft-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.ft-grid div{background:rgba(255,255,255,.8);border-radius:14px;padding:7px 10px;display:flex;flex-direction:column;gap:2px;border:1.5px solid #fff}
+.ft-grid small{font-size:10.5px;font-weight:800;color:var(--ink2)}
+.ft-grid b{font-size:13.5px;display:flex;align-items:center;gap:6px}
+.ft-grid .sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(150,130,200,.3)}
+.ft-act{margin-top:8px;font-size:13px;background:#effff6;border-radius:14px;padding:8px 12px}
+.ft-wx{margin-top:8px;background:linear-gradient(160deg,#eef7ff,#f6f2ff);border-radius:18px;padding:10px 12px;border:1.5px solid #fff}
+.wx-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--ink2)}
+.wx-body{margin-top:6px;font-size:13px}
+.wx-main{display:flex;gap:10px;align-items:center}
+.wx-ic{font-size:38px;line-height:1}
+.wx-t{font-size:14px;font-weight:800}.wx-t .hi{color:#ff6b7a}.wx-t .lo{color:#5b8bd8}
+.wx-adv{margin-top:6px;font-size:12.5px;color:#4a7a6a}
+.city-grid{display:flex;flex-wrap:wrap;gap:5px}
+.ft-heart{position:absolute;top:-20px;font-size:20px;pointer-events:none;animation:ftHeart 2.2s ease-in forwards;z-index:5}
+@keyframes ftHeart{to{transform:translateY(80vh) rotate(200deg);opacity:0}}
+#modalCard{position:relative;overflow-x:hidden}

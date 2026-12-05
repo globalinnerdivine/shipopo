@@ -229,6 +229,7 @@ window.renderScience = function(){
     const [type, id] = k.split(':');
     if (type === 'sp' && SPECIES_BY_ID[id]) { const s = SPECIES_BY_ID[id]; items.push({ at: S.facts[k], type: 'sp', title: s.fam === 'molecule' ? s.formula : s.name, pic: fairySVG(s), s: s.fact.s, d: s.fact.d, line: s.fact.line }); }
     if (type === 'bath') { const f = BATH_FACTS[+id]; if (f) items.push({ at: S.facts[k], type: 'bath', title: f.t, pic: '<div style="font-size:26px;text-align:center">🛁</div>', ...f }); }
+    if (type === 'gen') { const f = DAILY_SCIENCE[+id]; if (f) items.push({ at: S.facts[k], type: 'gen', title: f.t, pic: '<div style="font-size:26px;text-align:center">🔮</div>', s: f.s, d: 'うらないで見つけた「きょうの科学」です。', line: 'あしたは なにかな？' }); }
     if (type === 'run') { const f = RUN_FACTS[+id]; if (f) items.push({ at: S.facts[k], type: 'run', title: f.t, pic: '<div style="font-size:26px;text-align:center">🏃</div>', ...f }); }
   }
   const list = items.filter(i => sFilter === 'all' || i.type === sFilter).sort((a, b) => b.at - a.at);
@@ -236,7 +237,7 @@ window.renderScience = function(){
   p.innerHTML = `<h2>🔬 科学の研究ノート</h2>
     <p class="sub">遊びながら見つけた「誰かに話したくなる」科学。見つけた数：${items.length}</p>
     <div class="row" style="justify-content:space-between">
-      <div class="seg">${[['all','ぜんぶ'],['sp','妖精'],['bath','おふろ'],['run','ラン']].map(([k,n])=>`<button data-sf="${k}" class="${sFilter===k?'on':''}">${n}</button>`).join('')}</div>
+      <div class="seg">${[['all','ぜんぶ'],['sp','妖精'],['gen','まめちしき'],['bath','おふろ'],['run','ラン']].map(([k,n])=>`<button data-sf="${k}" class="${sFilter===k?'on':''}">${n}</button>`).join('')}</div>
       <div class="seg">${[[1,'LEVEL 1'],[2,'LEVEL 2 くわしく']].map(([k,n])=>`<button data-lv="${k}" class="${lv===k?'on':''}">${n}</button>`).join('')}</div>
     </div>
     <div class="fact-list" style="margin-top:12px">${list.map(i => `<div class="fact-item"><div class="hd"><div class="pic">${i.pic}</div>${esc(i.title)}</div>${esc(i.s)}
