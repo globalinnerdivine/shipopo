@@ -87,7 +87,7 @@ window.openFortune = function(){
   openModal(`<div class="ft ${first ? 'flip-in' : ''}">
     <div class="ft-date">${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${youbi}）</div>
     ${f.mine.length ? `<div class="ft-mine">🎉 きょうは <b>${f.mine.map(x => esc(x.name)).join('・')}</b>！ おめでとう 💗</div>` : ''}
-    <div class="ft-kinen"><small>きょうは なんの日？</small>${f.kinen.length ? f.kinen.map(k => `<span>${esc(k)}</span>`).join('') : '<span>まだ名前のない日。あなたが決めてもいいよ</span>'}</div>
+    <div class="ft-kinen"><small>きょうは なんの日？</small>${f.kinen.length ? f.kinen.map((k, i) => `<button class="kn" data-kn="${i}">${esc(k)} <i>ⓘ</i></button>`).join('') : '<span>まだ名前のない日。あなたが決めてもいいよ</span>'}<div class="kn-info" id="knInfo"></div></div>
     <div class="ft-luck">
       <div class="ft-fairy">${fairySVG(f.fairy, { mood: 'happy' })}</div>
       <div><div class="ft-title">${f.fortune.t}</div><div class="ft-msg">${f.fortune.m}</div></div>
@@ -104,11 +104,60 @@ window.openFortune = function(){
     <div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn soft small" id="ftMy">🎂 わたしの記念日</button><span class="sub" style="margin:0;font-size:10.5px">うらないは、たのしむための遊びです</span></div>
   </div>`, c => {
     renderWeather(c.querySelector('#ftWx'));
+    c.querySelectorAll('[data-kn]').forEach(b => b.onclick = () => {
+      const name = f.kinen[+b.dataset.kn], info = KINENBI_INFO[name], box = c.querySelector('#knInfo');
+      const open = b.classList.contains('on');
+      c.querySelectorAll('.kn').forEach(x => x.classList.remove('on'));
+      if (open) { box.classList.remove('show'); return; }
+      b.classList.add('on'); sfx('po');
+      const q = encodeURIComponent(name.replace(/（.*?）/g, '') + ' 記念日 由来');
+      box.innerHTML = `<b>${esc(name)}</b><div>${info ? esc(info) : 'この日の由来は、くわしくのせていません。'}</div>${info ? '' : `<a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener">🔎 由来をしらべる</a>`}`;
+      box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+    });
     c.querySelector('#ftMy').onclick = openMyDays;
     if (f.mine.length) { sfx('yay'); for (let i = 0; i < 18; i++) setTimeout(() => { const h = document.createElement('div'); h.className = 'ft-heart'; h.textContent = pick(['💗','💕','✨','🎉']); h.style.left = rand(5, 95) + '%'; c.appendChild(h); setTimeout(() => h.remove(), 2200); }, i * 90); }
     else sfx('sparkle');
   });
 };
+
+// ---------- きょうのおくりもの（1日1回。連続日数はなし・休んでも何もへりません） ----------
+const GIFT_SEEDS = [['H',4],['O',3],['C',3],['N',2],['Na',1],['Cl',1],['He',1],['Mg',1],['S',1],['Ca',1],['Fe',1]];
+window.maybeGift = function(){
+  if (S.giftDay === todayStr()) return;
+  if (!document.getElementById('home').classList.contains('active')) return;
+  if (!document.getElementById('modal').classList.contains('hidden') || !document.getElementById('birth').classList.contains('hidden')) return;
+  showGift();
+};
+function showGift(){
+  const r = seedOf(new Date()); let x = r() * GIFT_SEEDS.reduce((a, g) => a + g[1], 0), seed = 'H';
+  for (const [k, w] of GIFT_SEEDS) { x -= w; if (x <= 0) { seed = k; break; } }
+  const mine = myDaysOn(new Date()), special = mine.length || (window.isXmasDay && isXmasDay());
+  const pt = special ? 30 : 10;
+  const giver = SPECIES_BY_ID[pick(Object.keys(S.dex).filter(id => SPECIES_BY_ID[id])) || 'fuwamoko'] || SPECIES[0];
+  openModal(`<div class="gift">
+    <h2 style="justify-content:center">🎁 きょうのおくりもの</h2>
+    <p class="sub" style="text-align:center;margin:4px 0 8px">${esc(giver.name)}が、なにか持ってきてくれたよ。</p>
+    <div class="gift-stage"><div class="gift-fairy">${fairySVG(giver, { mood: 'happy' })}</div>
+      <button class="gift-box" id="giftBox" aria-label="あける"><svg viewBox="0 0 100 100"><rect x="14" y="44" width="72" height="48" rx="8" fill="#ffb7cf"/><rect x="45" y="44" width="10" height="48" fill="#fff3b0"/><g class="lid"><rect x="8" y="30" width="84" height="18" rx="6" fill="#ff9cc6"/><rect x="45" y="30" width="10" height="18" fill="#fff3b0"/><path d="M50 30 C38 12 22 18 30 28 C34 32 44 31 50 30 C56 31 66 32 70 28 C78 18 62 12 50 30Z" fill="#ffe873"/></g></svg></button></div>
+    <div class="gift-out" id="giftOut"><div class="sub" style="text-align:center;margin:0">はこをタップして、あけてみよう</div></div>
+  </div>`, c => {
+    let opened = false;
+    c.querySelector('#giftBox').onclick = () => {
+      if (opened) return; opened = true;
+      c.querySelector('#giftBox').classList.add('open'); sfx('pon');
+      S.giftDay = todayStr(); S.giftCount = (S.giftCount || 0) + 1;
+      addPoints(pt, special ? 'とくべつなおくりもの' : 'きょうのおくりもの'); addSeeds({ [seed]: 1 }); save();
+      setTimeout(() => { sfx('sparkle');
+        c.querySelector('#giftOut').innerHTML = `<div class="gift-items"><div><b class="pt-big" style="font-size:26px">+${pt}</b><small>pt</small></div><div>${atomSVG(seed)}<small>${ELEMENTS[seed].name}のたね</small></div></div>
+          ${special ? `<div class="ft-mine" style="margin:8px 0 0">${mine.length ? '💗 ' + mine.map(m => esc(m.name)).join('・') + 'だから、とくべつ！' : '🎄 クリスマスだから、とくべつ！'}</div>` : ''}
+          <p class="sub" style="text-align:center;margin:8px 0 0">これまでにもらった日：${S.giftCount}日<br>おやすみした日があっても、なにもへらないよ。</p>
+          <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-close>ありがとう！</button><button class="btn soft" id="giftFt">🔮 うらないも見る</button></div>`;
+        c.querySelector('#giftFt').onclick = () => { closeModal(); openFortune(); };
+        if (window.updateHomeCard) updateHomeCard();
+      }, 500);
+    };
+  });
+}
 
 // ---------- わたしの記念日 ----------
 function openMyDays(){

@@ -12,6 +12,7 @@ window.go = function(name, push = true){
   if (renders[name]) renders[name]();
   if (name === 'home') updateHomeCard();
   if (window.BGM) BGM.follow(name);
+  if (name === 'home' && window.maybeGift) setTimeout(maybeGift, 900);
   if (push) { try { history.replaceState(null, '', name === 'home' ? location.pathname : '#' + name); } catch(e) { location.hash = name === 'home' ? '' : name; } }
 };
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => { sfx('tap'); go(b.dataset.go); });
