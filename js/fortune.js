@@ -2,7 +2,14 @@
 (function(){
 const $ = (s, r = document) => r.querySelector(s);
 // 日付からきまる、毎日かわる数（同じ日は同じ結果）
-function seedOf(d){ let x = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate() + (S.created % 9973); x = (x ^ 0x5bd1e995) >>> 0; return () => { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }
+function seedOf(d, salt = 'ft'){
+  // 日付をしっかりまぜて、毎日ちがう結果にする（同じ日は同じ結果）
+  const key = `${salt}:${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}:${S.created || 0}`;
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
 const dayOfYear = d => Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000);
 const mdKey = d => `${d.getMonth() + 1}-${d.getDate()}`;
 const pad = n => String(n).padStart(2, '0');
@@ -129,7 +136,7 @@ window.maybeGift = function(){
   showGift();
 };
 function showGift(){
-  const r = seedOf(new Date()); let x = r() * GIFT_SEEDS.reduce((a, g) => a + g[1], 0), seed = 'H';
+  const r = seedOf(new Date(), 'gift'); let x = r() * GIFT_SEEDS.reduce((a, g) => a + g[1], 0), seed = 'H';
   for (const [k, w] of GIFT_SEEDS) { x -= w; if (x <= 0) { seed = k; break; } }
   const mine = myDaysOn(new Date()), special = mine.length || (window.isXmasDay && isXmasDay());
   const pt = special ? 30 : 10;
