@@ -125,7 +125,7 @@ function pickBirthSpecies(cat){
   return pick(pool);
 }
 function rollSeeds(){
-  const w = [['H',4],['O',3],['C',3],['N',2],['Na',1],['Cl',1],['He',.6],['Mg',.6],['S',.6],['Ca',.6],['Fe',.8]];
+  const w = [['H',4],['O',3],['C',3],['N',2],['Na',1],['Cl',1],['He',.6],['Mg',.6],['S',.6],['Ca',.6],['Fe',.8],['Li',.5],['K',.6],['Cu',.6],['Si',.5],['P',.5]];
   const out = {}; const n = Math.random() < .5 ? 2 : 1;
   for (let i = 0; i < n; i++) { let r = Math.random() * w.reduce((a, x) => a + x[1], 0); for (const [k, v] of w) { r -= v; if (r <= 0) { out[k] = (out[k]||0) + 1; break; } } }
   return out;

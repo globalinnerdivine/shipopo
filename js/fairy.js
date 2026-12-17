@@ -152,6 +152,30 @@ const MOLS = {
   },
   // ヘリウム：ひとりで浮かぶ風船
   mol_he: g => ({ body: `<path d="M60 92 C56 100 66 106 60 116 C56 122 62 126 60 130" stroke="#c9b6ff" stroke-width="2" fill="none"/><path d="M54 92 L66 92 L60 86Z" fill="#ff9cd0"/>` + atom(60,56,36,'#ffd6f0',g,''), face:[60,54,1] }),
+  // 塩化カリウム：食塩ににた立方体の結晶（むらさき）
+  mol_kcl: g => {
+    let s = '';
+    [[38,48],[60,48],[82,48],[38,70],[60,70],[82,70],[38,92],[60,92],[82,92]].forEach((p,i)=>{ const k = i%2===0; s += atom(p[0],p[1], k?12:13, k?'#e9d6ff':'#c8f59a', g, ''); });
+    return { body: `<rect x="24" y="34" width="72" height="72" rx="14" fill="rgba(255,255,255,.6)" stroke="rgba(196,168,240,.8)" stroke-width="2"/>` + s + `<circle cx="60" cy="70" r="20" fill="rgba(255,255,255,.8)"/>`, face:[60,70,0.7] };
+  },
+  // 水晶：六角柱のクリスタル
+  mol_sio2: g => ({ body: `<path d="M60 8 L80 30 L80 96 L60 112 L40 96 L40 30Z" fill="url(#${g}b)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M60 8 L60 112 M40 30 L60 44 L80 30" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.6"/>
+      <path d="M40 30 L60 44 L60 112 L40 96Z" fill="#fff" opacity=".3"/>
+      <path d="M24 70 L34 80 L34 108 L24 114 L14 108 L14 80Z" fill="#dcecff" stroke="#fff" stroke-width="2" opacity=".9"/>
+      <path d="M96 76 L104 84 L104 108 L96 112 L88 108 L88 84Z" fill="#e8f2ff" stroke="#fff" stroke-width="2" opacity=".9"/>`, face:[60,66,0.62] }),
+  // 酸化銅：黒い玉と酸素
+  mol_cuo: g => ({ body: atom(86,52,17,'#ffc4c4',g,'O') + atom(52,70,32,'#5c5868',g,'') + `<ellipse cx="44" cy="54" rx="10" ry="5" fill="#f2a77a" opacity=".55"/>`, face:[52,70,0.8] }),
+  // 重曹：ふわふわの粉の山
+  mol_nahco3: g => ({ body: `<path d="M10 104 C14 80 26 66 40 60 C44 40 60 30 74 40 C88 36 100 52 98 66 C110 74 114 92 110 104Z" fill="url(#${g}a)" stroke="#f0dcb0" stroke-width="2"/>
+      ${[[24,96],[40,84],[84,90],[96,98],[60,98],[70,56],[50,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#f0dcb0" opacity=".8"/>`).join('')}
+      ${circleFur(60, 76, 32, '#fffdf4', '#fff', 4)}`, face:[62,76,0.8] }),
+  // リン酸：リンのまわりに酸素4つ
+  mol_h3po4: g => ({ body: [[14,52],[106,52],[60,112]].map(([x,y])=>atom(x,y,10,'#e4e9ff',g,'')).join('') + atom(60,26,15,'#ffc4c4',g,'O') + atom(30,62,15,'#ffc4c4',g,'O') + atom(90,62,15,'#ffc4c4',g,'O') + atom(60,92,15,'#ffc4c4',g,'O') + atom(60,60,24,'#ffd6b8',g,''), face:[60,58,0.7] }),
+  // 硫酸銅：青い結晶
+  mol_cuso4: g => ({ body: `<path d="M30 40 L72 22 L104 48 L94 96 L50 110 L18 84Z" fill="url(#${g}b)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M30 40 L62 58 L104 48 M62 58 L50 110 M62 58 L18 84" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.6"/>
+      <path d="M30 40 L72 22 L104 48 L62 58Z" fill="#fff" opacity=".35"/>`, face:[60,74,0.7] }),
   // ダイヤモンド：宝石の形
   mol_diamond: g => ({ body: `
       <path d="M34 34 L86 34 L104 56 L60 108 L16 56Z" fill="url(#${g}b)" stroke="rgba(255,255,255,.9)" stroke-width="2"/>

@@ -623,3 +623,49 @@ button.recipe{cursor:pointer;transition:transform .15s}button.recipe:active{tran
 .gift-items>div{display:flex;flex-direction:column;align-items:center}
 .gift-items .atom-svg{width:52px;height:52px}
 .gift-items small{font-size:11px;font-weight:800;color:var(--ink2)}
+
+/* ===== ラボ v3：タブ・炎色反応・周期表・クイズ ===== */
+.lab-nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.lab-nav .seg{display:flex;background:#fff;border-radius:999px;padding:3px;box-shadow:0 2px 8px rgba(120,100,180,.12)}
+.lab-nav .seg button{border:0;background:none;padding:7px 12px;border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:var(--ink2);cursor:pointer}
+.lab-nav .seg button.on{background:linear-gradient(135deg,#b993ff,#ff9ecf);color:#fff}
+.quiz-btn{margin-left:auto;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;background:#fff;color:#8a5fe0;box-shadow:0 2px 8px rgba(120,100,180,.15)}
+.quiz-btn.new{background:linear-gradient(135deg,#ffe27a,#ffb86b);color:#6b3d00;animation:pochiPulse 1.8s infinite}
+.flame-line{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:8px 0}
+.flame-line i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.flame-lab h3{margin:14px 0 8px;font-size:15px}
+.burner-scene{position:relative;height:230px;border-radius:22px;background:radial-gradient(circle at 50% 30%,#3a3463,#1d1a36);overflow:hidden;margin-bottom:12px}
+.burner{position:absolute;left:50%;bottom:0;width:120px;transform:translateX(-50%)}
+.flame{--fc:#7fb2ff;position:absolute;left:50%;bottom:100px;width:56px;height:110px;transform:translateX(-50%);transform-origin:50% 100%;animation:flameFlick .18s infinite alternate}
+.flame .f-outer{position:absolute;inset:0;border-radius:50% 50% 45% 45%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff 0%,var(--fc) 35%,transparent 72%);filter:blur(2px);opacity:.95;transition:background .3s}
+.flame .f-inner{position:absolute;left:30%;right:30%;bottom:4%;height:38%;border-radius:50% 50% 40% 40%/70% 70% 30% 30%;background:radial-gradient(ellipse at 50% 80%,#fff,#bcd6ff 70%,transparent);opacity:.8}
+.burner-scene::after{content:'';position:absolute;left:50%;bottom:90px;width:180px;height:180px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,var(--glow,transparent),transparent 65%);pointer-events:none}
+.flame.burst{animation:flameFlick .18s infinite alternate,flameBurst .7s ease-out}
+@keyframes flameFlick{from{transform:translateX(-50%) scale(1,1)}to{transform:translateX(-50%) scale(.95,1.06)}}
+@keyframes flameBurst{0%{height:110px}30%{height:150px;width:72px}100%{height:110px}}
+.flame-label{position:absolute;left:0;right:0;top:12px;text-align:center;color:#fff;font-weight:800;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.atom-btn{position:relative}
+.fl-dot{position:absolute;top:4px;right:4px;width:10px;height:10px;border-radius:50%;border:1.5px solid #fff}
+.flame-note{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.flame-note>div{background:#fff;border-radius:14px;padding:8px 10px;font-size:13px;box-shadow:0 2px 8px rgba(120,100,180,.1)}
+.flame-note i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.flame-note .unk{opacity:.55}.flame-note .unk i{background:#ddd}
+.flame-note small{color:var(--ink2)}
+.pt-wrap{overflow-x:auto;padding-bottom:6px}
+.pt{position:relative;display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));grid-template-rows:repeat(4,44px);gap:3px;min-width:640px}
+.pt-cell{position:relative;border:0;border-radius:8px;background:#f1eff7;color:#9a95ad;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1.1}
+.pt-cell small{font-size:9px}.pt-cell b{font-size:14px}
+.pt-cell.lab{background:var(--c);color:#3d3550;box-shadow:0 0 0 1.5px #fff,0 2px 8px rgba(140,100,220,.35)}
+.pt-cell.own i{position:absolute;top:1px;right:3px;font-size:9px;color:#e0a000;font-style:normal}
+.pt-label{align-self:center;font-size:11px;color:var(--ink2);text-align:center;padding:0 8px}
+.quiz-head{display:flex;gap:10px;align-items:center}
+.quiz-hk{width:70px;height:70px;flex-shrink:0}
+.quiz-head small{color:#8a5fe0;font-weight:800}.quiz-head h2{margin:4px 0 0;font-size:17px}
+.quiz-ch{display:flex;flex-direction:column;gap:8px;margin:14px 0 8px}
+.quiz-ch .btn{width:100%}
+.quiz-ch .btn.right{background:#d8f8de;color:#1e7a35;border-color:#8fdca0}
+.quiz-ch .btn.wrong{background:#ffe1e1;color:#b03a3a}
+.quiz-res{border-radius:16px;padding:10px 12px;font-size:14px;line-height:1.6}
+.quiz-res.ok{background:#effbf1}.quiz-res.ng{background:#fff6e8}
+.quiz-res small{display:block;color:var(--ink2);margin-top:6px}
+.quiz-ch .btn:disabled{opacity:1;cursor:default}.quiz-ch .btn.right{font-weight:900;box-shadow:0 0 0 2px #8fdca0}

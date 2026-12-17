@@ -128,7 +128,7 @@ window.openFortune = function(){
 };
 
 // ---------- きょうのおくりもの（1日1回。連続日数はなし・休んでも何もへりません） ----------
-const GIFT_SEEDS = [['H',4],['O',3],['C',3],['N',2],['Na',1],['Cl',1],['He',1],['Mg',1],['S',1],['Ca',1],['Fe',1]];
+const GIFT_SEEDS = [['H',4],['O',3],['C',3],['N',2],['Na',1],['Cl',1],['He',1],['Mg',1],['S',1],['Ca',1],['Fe',1],['Li',1],['K',1],['Cu',1],['Si',1],['P',1]];
 window.maybeGift = function(){
   if (S.giftDay === todayStr()) return;
   if (!document.getElementById('home').classList.contains('active')) return;

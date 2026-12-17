@@ -3,7 +3,7 @@
 const $ = (s, r = document) => r.querySelector(s);
 const sub2 = s => s.replace(/(\d)/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]);
 const MAX = 10;
-let flask = [], conds = new Set(), busy = false, tipT = 0, tipI = 0;
+let flask = [], conds = new Set(), busy = false, tipT = 0, tipI = 0, labTab = 'mix';
 
 // はかせ（研究所の案内役）
 const HAKASE = { id:'hakase', name:'ぽぽはかせ', fam:'mystery', shape:'round', c1:'#e6dcff', c2:'#fbf8ff', c3:'#a993ff', acc:'hakase', eyes:'big', fact:{ line:'' } };
@@ -17,11 +17,12 @@ const TIPS = [
   'たねの「i」をおすと、電子のならび方が見られるんじゃ。',
   '妖精はファンタジー。でも分子の形や性質は、本物の科学じゃよ。',
 ];
-const RANKS = [[0,'見習い研究員'],[3,'研究員'],[7,'はかせ'],[12,'大はかせ'],[17,'しぽぽ大博士']];
+const RANKS = [[0,'見習い研究員'],[3,'研究員'],[7,'はかせ'],[12,'大はかせ'],[17,'しぽぽ大博士'],[23,'元素マスター']];
 const found = () => RECIPES.filter(r => S.dex[r.out]).length;
 const rank = () => RANKS.filter(([n]) => found() >= n).pop()[1];
 
 // パワーアップ記念：新しい元素のたねをプレゼント（1回だけ）
+if (!S.labV3) { addSeeds({ Li: 1, K: 1, Cu: 2, Si: 1, P: 1, O: 3, H: 2 }); S.labV3 = true; S.labGift2 = true; save(); }
 if (!S.labV2) { addSeeds({ He: 1, S: 1, Ca: 1, Fe: 2, Mg: 1, O: 3, H: 2 }); S.labV2 = true; S.labGift = true; save(); }
 
 function say(t, mood){
@@ -31,7 +32,7 @@ function say(t, mood){
 }
 function counts(arr){ return arr.reduce((o, s) => (o[s] = (o[s]||0) + 1, o), {}); }
 function formulaOf(arr){
-  const c = counts(arr); const order = ['C','H','He','N','O','Na','Mg','S','Cl','Ca','Fe'];
+  const c = counts(arr); const order = ['C','H','He','Li','N','O','Na','Mg','Si','P','S','Cl','K','Ca','Fe','Cu'];
   return order.filter(k => c[k]).map(k => k + (c[k] > 1 ? sub2(String(c[k])) : '')).join('');
 }
 const avail = k => (S.seeds[k]||0) - flask.filter(x => x === k).length;
@@ -39,12 +40,10 @@ const avail = k => (S.seeds[k]||0) - flask.filter(x => x === k).length;
 window.renderFusion = function(){
   const p = $('#fusionPanel');
   clearInterval(tipT);
+  if (labTab === 'flame') return renderFlame();
+  if (labTab === 'table') return renderTable();
   p.innerHTML = `
-    <div class="lab-head">
-      <div class="hk-face" id="hkFace">${fairySVG(HAKASE)}</div>
-      <div class="hk-bubble" id="hkBubble"></div>
-      <div class="lab-rank"><small>研究ランク</small><b>${rank()}</b><small>発見した分子：${found()}</small></div>
-    </div>
+${headHTML()}
     <div class="lab-top">
       <div>
         <div class="flask" id="flask"><svg class="bond-svg" id="bondSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
@@ -65,7 +64,9 @@ window.renderFusion = function(){
         : `<div class="recipe unk"><div class="pic">${fairySVG(sp,{silhouette:true})}</div><div>？？？<br><span style="font-size:11px">${esc(r.hint)}</span></div></div>`; }).join('')}</div>`;
   drawFlask();
   // はかせのことば
-  if (S.labGift) { say('研究所がパワーアップしたぞい！ 新しい元素のたねを、ちょっぴりプレゼントじゃ。', 'happy'); S.labGift = false; save(); }
+  bindHead();
+  if (S.labGift2) { say('研究所がまたパワーアップしたぞい！ 新しい元素と、炎色反応・周期表・クイズができたんじゃ。たねもプレゼントじゃ！', 'happy'); S.labGift2 = false; S.labGift = false; save(); }
+  else if (S.labGift) { say('研究所がパワーアップしたぞい！ 新しい元素のたねを、ちょっぴりプレゼントじゃ。', 'happy'); S.labGift = false; save(); }
   else say(TIPS[tipI++ % TIPS.length]);
   tipT = setInterval(() => { if (!busy && $('#fusion').classList.contains('active')) say(TIPS[tipI++ % TIPS.length]); }, 12000);
   $('#hkFace').onclick = () => { sfx('po'); say(TIPS[tipI++ % TIPS.length], 'happy'); };
@@ -84,6 +85,178 @@ window.renderFusion = function(){
   $('#fClear').onclick = () => { if (busy) return; flask = []; renderFusion(); };
   $('#fGo').onclick = doFuse;
 };
+
+// ---------- 共通：はかせ・タブ・クイズのボタン ----------
+function headHTML(){
+  const qd = S.quiz && S.quiz.date === todayStr();
+  return `<div class="lab-head">
+      <div class="hk-face" id="hkFace">${fairySVG(HAKASE)}</div>
+      <div class="hk-bubble" id="hkBubble"></div>
+      <div class="lab-rank"><small>研究ランク</small><b>${rank()}</b><small>発見した分子：${found()}</small></div>
+    </div>
+    <div class="lab-nav"><div class="seg">${[['mix','⚗️ 合成'],['flame','🔥 炎色反応'],['table','📋 周期表']].map(([k,n]) => `<button data-lt="${k}" class="${labTab===k?'on':''}">${n}</button>`).join('')}</div>
+      <button class="quiz-btn ${qd ? 'done' : 'new'}" id="quizBtn">❓ きょうのクイズ${qd ? (S.quiz.ok ? ' ⭕' : ' ✓') : ''}</button></div>`;
+}
+function bindHead(){
+  document.querySelectorAll('#fusionPanel [data-lt]').forEach(b => b.onclick = () => { if (busy) return; labTab = b.dataset.lt; sfx('tap'); renderFusion(); });
+  $('#quizBtn').onclick = openQuiz;
+  $('#hkFace').onclick = () => { sfx('po'); say(TIPS[tipI++ % TIPS.length], 'happy'); };
+}
+
+// ---------- 炎色反応ラボ ----------
+const FLAME_EXTRA = {
+  Li: '花火の赤い色にも使われるんじゃ。',
+  Na: '夜の道路やトンネルのオレンジっぽい照明「ナトリウムランプ」も、この色じゃよ。',
+  K: 'うすい紫は見えにくいので、青いガラスごしに観察することもあるんじゃ。',
+  Ca: '花火のオレンジ色にも使われるぞい。',
+  Cu: '花火の青や緑の色に使われるんじゃ。',
+};
+const NO_FLAME = {
+  Mg: 'マグネシウムそのものに火がつくと、まぶしい白い光で燃えるぞい。でもそれは炎色反応とはちがうんじゃ。',
+  Fe: '鉄のこまかい粉を火に入れると、パチパチと火花が出るぞい。',
+  H: '水素は燃えると、ほとんど見えないうすい青の炎になるんじゃ。',
+};
+function renderFlame(){
+  const p = $('#fusionPanel');
+  const seen = S.flameSeen || {};
+  const flames = Object.entries(ELEMENTS).filter(([, e]) => e.flame);
+  p.innerHTML = `${headHTML()}
+    <div class="flame-lab">
+      <div class="burner-scene" id="burner">
+        <div class="flame" id="flame"><div class="f-outer"></div><div class="f-inner"></div></div>
+        <svg class="burner" viewBox="0 0 120 120"><rect x="44" y="30" width="32" height="70" rx="6" fill="#c9cfe0" stroke="#fff" stroke-width="2"/><rect x="40" y="26" width="40" height="10" rx="4" fill="#b3bbd1"/><ellipse cx="60" cy="104" rx="46" ry="10" fill="#9aa3bd"/><rect x="72" y="60" width="26" height="8" rx="4" fill="#b3bbd1"/></svg>
+        <div class="flame-label" id="flameLabel">たねをえらんで、火に入れてみよう</div>
+      </div>
+      <div class="atoms">${Object.keys(ELEMENTS).map(k => `<button class="atom-btn" data-fl="${k}">${atomSVG(k)}<span class="nm">${ELEMENTS[k].name}</span>${seen[k] ? `<i class="fl-dot" style="background:${ELEMENTS[k].flame[1]}"></i>` : ''}</button>`).join('')}</div>
+      <h3>炎の色ノート（${flames.filter(([k]) => seen[k]).length} / ${flames.length}）</h3>
+      <div class="flame-note">${flames.map(([k, e]) => seen[k] ? `<div><i style="background:${e.flame[1]}"></i><b>${k}</b> ${e.name}<br><small>${e.flame[0]}</small></div>` : `<div class="unk"><i></i><b>？</b><br><small>まだ見ていない色</small></div>`).join('')}</div>
+      <div class="note">🔥 炎色反応：ある元素を炎に入れると、その元素だけの色に光ります。花火のいろいろな色も、このしくみです。<br>🧪 本当の実験では、その元素をふくむ物質（塩化ナトリウムなど）を使います。火を使う実験は、かならず大人といっしょにね。</div>
+    </div>`;
+  bindHead();
+  say('炎色反応の実験じゃ！ たねを火に入れると、元素によって炎の色が変わるんじゃよ。');
+  p.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => testFlame(b.dataset.fl));
+}
+function testFlame(k){
+  const e = ELEMENTS[k], fl = $('#flame'), lab = $('#flameLabel');
+  fl.classList.remove('burst'); void fl.offsetWidth; fl.classList.add('burst');
+  sfx('po');
+  if (e.flame) {
+    fl.style.setProperty('--fc', e.flame[1]);
+    lab.innerHTML = `<b>${k}</b> ${e.name} → <span style="color:${e.flame[1]}">●</span> ${e.flame[0]}`;
+    const first = !(S.flameSeen || {})[k];
+    S.flameSeen = Object.assign({}, S.flameSeen, { [k]: 1 }); save();
+    say(`${e.name}の炎は「${e.flame[0]}」じゃ！ ${FLAME_EXTRA[k] || ''}`, 'happy');
+    if (first) {
+      sfx('sparkle');
+      const all = Object.keys(ELEMENTS).filter(x => ELEMENTS[x].flame);
+      if (all.every(x => S.flameSeen[x]) && !S.flameDone) {
+        S.flameDone = true; save(); addPoints(50, '炎の色ノートをぜんぶ見つけた');
+        setTimeout(() => say('炎の色をぜんぶ見つけたのう！ すばらしい研究者じゃ。ごほうびに50ptじゃ！', 'happy'), 2600);
+      }
+      setTimeout(() => { const y = $('#fusionPanel').scrollTop; renderFlame(); $('#fusionPanel').scrollTop = y; testFlameShow(k); }, 1800);
+    }
+  } else {
+    fl.style.setProperty('--fc', '#7fb2ff');
+    lab.innerHTML = `<b>${k}</b> ${e.name} → 色はほとんど変わらない`;
+    say(`${e.name}では、炎の色はほとんど変わらんのう。${NO_FLAME[k] || '炎色反応で色が出るのは、一部の元素だけなんじゃ。'}`);
+  }
+}
+function testFlameShow(k){ const fl = $('#flame'); if (!fl) return; fl.style.setProperty('--fc', ELEMENTS[k].flame[1]); $('#flameLabel').innerHTML = `<b>${k}</b> ${ELEMENTS[k].name} → <span style="color:${ELEMENTS[k].flame[1]}">●</span> ${ELEMENTS[k].flame[0]}`; }
+
+// ---------- 周期表ずかん（1〜36番） ----------
+const PT = '1H水素11 2Heヘリウム118 3Liリチウム21 4Beベリリウム22 5Bホウ素213 6C炭素214 7N窒素215 8O酸素216 9Fフッ素217 10Neネオン218 11Naナトリウム31 12Mgマグネシウム32 13Alアルミニウム313 14Siケイ素314 15Pリン315 16S硫黄316 17Cl塩素317 18Arアルゴン318 19Kカリウム41 20Caカルシウム42 21Scスカンジウム43 22Tiチタン44 23Vバナジウム45 24Crクロム46 25Mnマンガン47 26Fe鉄48 27Coコバルト49 28Niニッケル410 29Cu銅411 30Zn亜鉛412 31Gaガリウム413 32Geゲルマニウム414 33Asヒ素415 34Seセレン416 35Br臭素417 36Krクリプトン418'
+  .split(' ').map(t => { const m = t.match(/^(\d+)([A-Z][a-z]?)(\D+?)(\d)(\d+)$/); return { n: +m[1], k: m[2], name: m[3], per: +m[4], grp: +m[5] }; });
+function renderTable(){
+  const p = $('#fusionPanel');
+  const inLab = PT.filter(e => ELEMENTS[e.k]).length;
+  const owned = k => (S.seeds[k] || 0) > 0;
+  p.innerHTML = `${headHTML()}
+    <p class="sub" style="margin:6px 0">原子番号1〜36の周期表です。色のついた元素は、研究所で使える元素（${inLab}こ）。★はたねを持っている元素です。タップしてみてね。</p>
+    <div class="pt-wrap"><div class="pt">${PT.map(e => {
+      const lab = ELEMENTS[e.k];
+      return `<button class="pt-cell ${lab ? 'lab' : ''} ${lab && owned(e.k) ? 'own' : ''}" data-pt="${e.n}" style="grid-column:${e.grp};grid-row:${e.per};${lab ? `--c:${lab.color}` : ''}"><small>${e.n}</small><b>${e.k}</b>${lab && owned(e.k) ? '<i>★</i>' : ''}</button>`; }).join('')}
+      <div class="pt-label" style="grid-column:3 / 13;grid-row:1 / 3">周期表は、元素を原子番号の順に、性質がにたものが縦にならぶように整理した表じゃ。<br>1869年にメンデレーエフが発表したんじゃよ。</div></div></div>
+    <div class="note">縦の列を「族」、横の行を「周期」といいます。同じ列の元素は、いちばん外側の電子の数がにていて、性質もにています（たとえば、いちばん右の列はヘリウムやネオンなどの「貴ガス」）。</div>`;
+  bindHead();
+  say('周期表じゃ！ 同じ縦の列の元素は、性質がにているんじゃよ。');
+  p.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => {
+    const e = PT.find(x => x.n === +b.dataset.pt); sfx('po');
+    if (ELEMENTS[e.k]) return atomInfo(e.k);
+    openModal(`<h2>${e.k}　${e.name}</h2><div class="sub" style="margin:6px 0 0">原子番号 ${e.n}（第${e.per}周期・${e.grp}族）</div><p class="sub" style="margin-top:10px">この元素は、まだ研究所にはないよ。これからやってくるかも。</p>`);
+  });
+}
+
+// ---------- はかせのクイズ（1日1問） ----------
+const QUIZ = [
+  ['水の分子は、何の原子でできている？', ['水素と酸素','水素と炭素','酸素と窒素'], '水（H₂O）は、水素原子2こと酸素原子1こでできています。'],
+  ['空気の中で、いちばん多い気体は？', ['窒素','酸素','二酸化炭素'], '空気の約78％は窒素、約21％が酸素です。'],
+  ['ダイヤモンドと同じ元素でできているのは？', ['えんぴつの芯（黒鉛）','ガラス','食塩'], 'どちらも炭素だけでできています。原子のならび方がちがうだけで、性質が大きく変わります。'],
+  ['食塩（塩化ナトリウム）の化学式は？', ['NaCl','NaOH','KCl'], 'ナトリウム（Na）と塩素（Cl）が結びついたイオン結晶です。'],
+  ['ヘリウムの風船が空に浮かぶのは、なぜ？', ['ヘリウムが空気より軽いから','ヘリウムが電気を持っているから','風船がうすいから'], 'ヘリウムは空気よりずっと軽い気体なので、風船ごと浮かびます。'],
+  ['炎色反応で、炎が「きいろ」になる元素は？', ['ナトリウム','銅','カリウム'], 'ナトリウムは黄色。銅は青緑、カリウムはうすい紫です。'],
+  ['炎色反応で、炎が「青緑」になる元素は？', ['銅','リチウム','カルシウム'], '銅は青緑。リチウムは赤、カルシウムはオレンジです。'],
+  ['ドライアイスは、何が固体になったもの？', ['二酸化炭素','水','酸素'], 'ドライアイスは二酸化炭素の固体。とけずに、そのまま気体になります。'],
+  ['原子番号1番の元素は？', ['水素','ヘリウム','炭素'], '水素はいちばん小さくて軽い原子です。'],
+  ['炭素の原子が出せる手（結合）は何本？', ['4本','2本','1本'], '炭素は手を4本出せるので、いろいろな形の分子をつくれます。'],
+  ['鉄がさびるのに必要なのは、酸素と何？', ['水','砂','塩素'], '鉄は酸素と水があると、ゆっくりさびていきます。'],
+  ['オゾン（O₃）は、酸素原子がいくつ？', ['3つ','2つ','1つ'], 'O₃のように、右下の小さな数字は原子の数をあらわします。'],
+  ['温泉の「ゆでたまごのようなにおい」のもとは？', ['硫化水素','二酸化炭素','酸素'], '硫化水素のにおいです。硫黄そのものには、ほとんどにおいがありません。'],
+  ['貝がらの主な成分は？', ['炭酸カルシウム','二酸化ケイ素','塩化ナトリウム'], '貝がらや卵のから、大理石も、主な成分は炭酸カルシウムです。'],
+  ['ふつうの気圧で、水がふっとうするのは何℃？', ['100℃','50℃','0℃'], '1気圧では100℃でふっとうします。高い山の上では、もっと低い温度でふっとうします。'],
+  ['氷が水にうくのは、なぜ？', ['氷のほうが水より軽い（すきまが多い）から','氷が空気を持っているから','水が氷を押し上げる力が強すぎるから'], '水は氷になるとき、すきまの多いならび方になって体積がふえ、同じ体積あたりで軽くなります。'],
+  ['植物が光合成で出す気体は？', ['酸素','窒素','水素'], '植物は光と水と二酸化炭素から糖をつくり、酸素を出します。'],
+  ['胃液にふくまれている酸は？', ['塩酸','酢酸','炭酸'], '胃液には塩酸がふくまれていて、食べものの消化を助けています。'],
+  ['周期表を発表した科学者は？', ['メンデレーエフ','エジソン','ニュートン'], '1869年、ロシアのメンデレーエフが元素を整理して周期表を発表しました。'],
+  ['水晶の主な成分は？', ['二酸化ケイ素','炭酸カルシウム','酸化鉄'], '水晶も、砂の多くも、ガラスも、主な成分は二酸化ケイ素です。'],
+  ['10円玉の主な材料の金属は？', ['銅','鉄','アルミニウム'], '10円玉は、銅に少しだけ亜鉛やすずをまぜた青銅でできています。'],
+  ['原子のまん中にあるものは？', ['原子核','電子','分子'], '原子のまん中には原子核があり、そのまわりを電子がとりまいています。'],
+  ['この中で、電気を通すのは？', ['黒鉛','ダイヤモンド','ガラス'], '黒鉛は電気を通します。同じ炭素のダイヤモンドは、電気をほとんど通しません。'],
+  ['いちばん軽い元素は？', ['水素','ヘリウム','リチウム'], '水素がいちばん軽い元素です。'],
+  ['この中で、酸性なのは？', ['レモン汁','せっけん水','重曹水'], 'レモン汁は酸性。せっけん水や重曹水はアルカリ性です。'],
+  ['重曹を熱すると出てくる気体は？', ['二酸化炭素','酸素','水素'], '重曹を熱すると二酸化炭素が出て、ホットケーキなどがふくらみます。'],
+  ['花火のいろいろな色は、何のしくみ？', ['炎色反応','電気の光','絵の具'], '元素によって炎の色が変わる「炎色反応」を使っています。'],
+  ['都市ガス（天然ガス）の主な成分は？', ['メタン','アンモニア','オゾン'], 'メタンが主な成分です。メタン自体にはにおいがありません。'],
+  ['アンモニアの大きな使いみちは？', ['畑の肥料','ガラスの材料','花火の色'], '空気中の窒素からアンモニアをつくり、肥料にしています。'],
+  ['この中で、金属ではない元素は？', ['硫黄','鉄','銅'], '硫黄は金属ではありません（非金属）。黄色い固体です。'],
+  ['ふつうの温度で液体の金属は？', ['水銀','鉄','金'], '水銀は、ふつうの温度で液体の、めずらしい金属です。'],
+  ['骨や歯に多くふくまれる元素は？', ['カルシウム','ナトリウム','ヘリウム'], '骨や歯には、カルシウムやリンが多くふくまれています。'],
+  ['重曹にお酢をかけると出てくるあわは？', ['二酸化炭素','酸素','水素'], '重曹は酸と反応して、二酸化炭素のあわを出します。'],
+  ['原子番号は、原子の何の数？', ['陽子の数','中性子の数','分子の数'], '原子番号は、原子核の中の陽子の数です。ふつうの原子では電子の数と同じです。'],
+  ['「貴ガス」の仲間は？', ['ヘリウム','水素','酸素'], 'ヘリウムやネオンなどの貴ガスは、ほかの元素とほとんど結びつきません。'],
+  ['マグネシウムを燃やすと、どんな光が出る？', ['まぶしい白い光','うすい青い光','光は出ない'], 'マグネシウムは、まぶしい白い光を出して燃えます。'],
+  ['水素が燃えると、何ができる？', ['水','二酸化炭素','塩'], '水素が酸素と結びつくと、水ができます。'],
+  ['炭酸水のしゅわしゅわのあわは？', ['二酸化炭素','酸素','窒素'], '炭酸水には二酸化炭素がとけていて、それがあわになって出てきます。'],
+  ['銅を空気中で熱すると、何色になる？', ['黒','白','青'], '銅は酸素と結びついて、黒い酸化銅になります。'],
+  ['硫酸銅の結晶が青いのは、何をふくんでいるから？', ['水','塩','空気'], '水をふくむと青い結晶に、水がぬけると白い粉になります。'],
+];
+function dayHash(salt){ const d = new Date(); const key = `${salt}:${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}:${S.created || 0}`; let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); } h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return h >>> 0; }
+function openQuiz(){
+  const today = todayStr();
+  const qi = dayHash('quiz') % QUIZ.length, [q, choices, ex] = QUIZ[qi];
+  const order = [0, 1, 2].sort((a, b) => ((dayHash('qo' + a) % 97) - (dayHash('qo' + b) % 97)));
+  const done = S.quiz && S.quiz.date === today;
+  openModal(`<div class="quiz">
+    <div class="quiz-head"><div class="quiz-hk">${fairySVG(HAKASE, { mood: 'happy' })}</div><div><small>ぽぽはかせの きょうのクイズ</small><h2>${esc(q)}</h2></div></div>
+    <div class="quiz-ch">${order.map(i => `<button class="btn soft" data-qa="${i}" ${done ? 'disabled' : ''}>${esc(choices[i])}</button>`).join('')}</div>
+    <div id="quizOut">${done ? quizResult(S.quiz.ok, choices[0], ex, true) : '<p class="sub" style="text-align:center;margin:8px 0 0">正解すると、元素のたねをプレゼント！ まちがえても、なにもへらないよ。</p>'}</div>
+  </div>`, c => {
+    c.querySelectorAll('[data-qa]').forEach(b => b.onclick = () => {
+      const ok = +b.dataset.qa === 0;
+      c.querySelectorAll('[data-qa]').forEach(x => { x.disabled = true; if (+x.dataset.qa === 0) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      S.quiz = { date: today, ok, qi }; S.quizRight = (S.quizRight || 0) + (ok ? 1 : 0); save();
+      let gift = '';
+      if (ok) { const keys = Object.keys(ELEMENTS); const k = keys[dayHash('qs') % keys.length]; addSeeds({ [k]: 1 }); addPoints(5, 'はかせのクイズ'); gift = k; sfx('yay'); } else sfx('soft');
+      c.querySelector('#quizOut').innerHTML = quizResult(ok, choices[0], ex, false, gift);
+      const qb = $('#quizBtn'); if (qb) { qb.className = 'quiz-btn done'; qb.textContent = '❓ きょうのクイズ' + (ok ? ' ⭕' : ' ✓'); }
+    });
+  });
+}
+function quizResult(ok, answer, ex, past, gift){
+  return `<div class="quiz-res ${ok ? 'ok' : 'ng'}"><b>${ok ? '⭕ せいかい！' : '🤔 おしい！'}</b> こたえは「${esc(answer)}」<div>${esc(ex)}</div>
+    ${gift ? `<div class="seed-gain" style="margin-top:6px">ごほうび：${atomSVG(gift)} ${ELEMENTS[gift].name}のたね ＋5pt</div>` : ''}
+    <small>${past ? 'きょうのクイズはおしまい。' : ''}あしたは、べつの問題が出るよ。（これまでの正解：${S.quizRight || 0}問）</small></div>`;
+}
 
 function fillRecipe(r){
   if (busy) return;
@@ -132,6 +305,7 @@ function bohr(k){
 function atomInfo(k){
   const e = ELEMENTS[k];
   openModal(`<div style="display:flex;gap:14px;align-items:center"><div style="width:70px;height:70px">${atomSVG(k)}</div><div><h2>${k}　${e.name}</h2><div class="sub" style="margin:0">原子番号 ${e.num}（電子 ${e.num}こ）</div></div></div>
+    ${e.flame ? `<div class="flame-line"><i style="background:${e.flame[1]}"></i>炎色反応：炎が「${e.flame[0]}」になる</div>` : ''}
     <div class="bohr-wrap">${bohr(k)}<div class="sub" style="margin:0">電子のならび方：${e.shell.join(' - ')}<br><span style="color:#ff6fa6">●</span> いちばん外側の電子　<span style="color:#6aa0ff">●</span> 内側の電子</div></div>
     <dl class="kv"><dt>結びつき</dt><dd>${e.hands}</dd><dt>ひみつ</dt><dd>${e.note}</dd></dl>
     <div class="note">電子は、原子のまわりの「からの道」に入っています。いちばん外側の電子の数で、ほかの原子とどう結びつくかが決まります。（図はわかりやすくした模型です）</div>`);

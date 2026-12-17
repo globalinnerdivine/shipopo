@@ -195,6 +195,24 @@ window.SPECIES = [
   { id:'x_candle', name:'キャンドルん', fam:'xmas', shape:'candle', c1:'#fff1d6', c2:'#ffffff', c3:'#ffc98a', acc:'flame', eyes:'sleepy', season:'xmas',
     pers:'しずかな夜が好き。そばにいると落ちつく', food:'しずかな時間', ability:'やさしい明かりで部屋をあたためる',
     fact:{ s:'ろうそくの炎が明るく光るのは、炎の中の小さな「すす（炭素のつぶ）」がとても熱くなって光っているからです。', d:'ろうそくのろうは、熱でとけて芯をのぼり、気体になって燃えます。燃えきらなかった炭素のつぶが高温になって黄色く光ります。炎の根もとの青い部分は、よく燃えているところです。', line:'ひかりの しょうたいは、すすの つぶ' } },
+  { id:'m_kcl', name:'かりんこ KCl', fam:'molecule', shape:'mol_kcl', c1:'#f3e8ff', c2:'#ffffff', c3:'#c4a8f0', acc:'none', eyes:'big', formula:'KCl', kind:'イオン結晶',
+    pers:'しおっこのいとこ。体を大事にしてくれる', food:'野菜スープ', ability:'しおのかわりに、味をととのえる',
+    fact:{ s:'塩化カリウムは、食塩（塩化ナトリウム）とよくにた白い結晶です。「減塩しお」では、食塩の一部を塩化カリウムにかえていることがあります。', d:'カリウムイオン（K⁺）と塩化物イオン（Cl⁻）が交互にならんだイオン結晶です。植物の肥料「カリ」の原料にもなります。', line:'しおっこと、にてるでしょ？' } },
+  { id:'m_sio2', name:'すいしょうりん SiO₂', fam:'molecule', shape:'mol_sio2', c1:'#eef6ff', c2:'#ffffff', c3:'#b8d8ff', acc:'sparkle', eyes:'sparkle', formula:'SiO₂', kind:'共有結合の結晶',
+    pers:'すきとおっていて、きちょうめん', food:'砂浜の砂', ability:'きっちり同じリズムでふるえる',
+    fact:{ s:'水晶も、砂浜の砂の多くも、ガラスも、主な成分は二酸化ケイ素です。', d:'ケイ素と酸素が、立体的に手をつなぎ合ってできた結晶です。水晶は電気を流すと決まった速さでふるえるので、「クオーツ時計」に使われています。', line:'ぼく、とけいの なかでも はたらいてるよ' } },
+  { id:'m_cuo', name:'くろどうっこ CuO', fam:'molecule', shape:'mol_cuo', c1:'#6b6678', c2:'#a8a2b8', c3:'#3d3a48', acc:'none', eyes:'big', formula:'CuO', kind:'イオンでできた物質（酸化物）',
+    pers:'まっくろだけど、ほんとは赤い銅の子', food:'あつい空気', ability:'熱いところでも平気',
+    fact:{ s:'赤っぽい銅を空気中で熱すると、表面が黒い「酸化銅」になります。銅と酸素が結びついたからです。', d:'銅が空気中の酸素と結びつく反応を「酸化」といいます。酸化銅を水素などといっしょに熱すると、酸素がうばわれて、また赤い銅にもどります（還元）。', line:'あつくすると、くろくなっちゃうの' } },
+  { id:'m_nahco3', name:'ふくらしこ NaHCO₃', fam:'molecule', shape:'mol_nahco3', c1:'#fffdf4', c2:'#ffffff', c3:'#f0dcb0', acc:'none', eyes:'sleepy', formula:'NaHCO₃', kind:'イオンでできた物質',
+    pers:'ふんわりするのが得意な、おかし作りの名人', food:'ホットケーキ', ability:'生地をふくらませる',
+    fact:{ s:'重曹（炭酸水素ナトリウム）を熱すると、二酸化炭素が出ます。ホットケーキがふくらむのは、このあわのおかげです。', d:'重曹は、酢やレモンなどの酸とまぜても二酸化炭素のあわが出ます。料理のほかに、おそうじにも使われます。', line:'あたためると、ふわっ！' } },
+  { id:'m_h3po4', name:'りんさんぽ H₃PO₄', fam:'molecule', shape:'mol_h3po4', c1:'#ffe9dc', c2:'#fff8f4', c3:'#ffb88a', acc:'none', eyes:'big', formula:'H₃PO₄', kind:'分子',
+    pers:'すっぱいけど、まわりを元気にする', food:'しゅわしゅわジュース', ability:'植物をすくすく育てる',
+    fact:{ s:'リン酸は、コーラなど一部の炭酸飲料のすっぱい味（酸味料）に使われています。', d:'まん中のリンのまわりに、酸素が4つついた形です。リンは骨や歯、DNAにもふくまれる大切な元素で、リン酸からつくった肥料は植物の成長を助けます。', line:'ちょっぴり すっぱいのが ぼく！' } },
+  { id:'m_cuso4', name:'あおいしずく CuSO₄', fam:'molecule', shape:'mol_cuso4', c1:'#7cc8ff', c2:'#dff2ff', c3:'#2f8fe0', acc:'sparkle', eyes:'sparkle', formula:'CuSO₄・5H₂O', kind:'イオン結晶（水をふくむ）',
+    pers:'水があると元気な青、ないと白くなる、気分屋さん', food:'お水', ability:'水があるかどうかを色で教える',
+    fact:{ s:'硫酸銅は、水をふくむと青い結晶になります。熱して水がぬけると白い粉になり、また水をかけると青にもどります。', d:'結晶の中にとりこまれた水を「結晶水」といいます。白い硫酸銅は、水にふれると青くなるので、水があるかを調べるのにも使われます。銅の化合物なので、口に入れてはいけません。', line:'おみずがあると、あおくなるよ' } },
 ];
 
 window.SPECIES_BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
@@ -203,15 +221,20 @@ window.SPECIES_BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 window.ELEMENTS = {
   H:  { name:'水素',       num:1,  color:'#dfe6ff', shell:[1],        hands:'1本', note:'電子を1こ持つ。いちばん小さくて軽い原子。' },
   He: { name:'ヘリウム',   num:2,  color:'#ffd6f0', shell:[2],        hands:'0本（貴ガス）', note:'電子がちょうどいっぱいなので、ほかの原子と手をつながない。' },
+  Li: { name:'リチウム',   num:3,  color:'#f3d6ff', shell:[2,1],      hands:'電子を1こ わたしやすい', note:'いちばん軽い金属。スマホなどの「リチウムイオン電池」に使われている。', flame:['あか（深紅）','#ff2f5a'] },
   C:  { name:'炭素',       num:6,  color:'#8f95a6', shell:[2,4],      hands:'4本', note:'手を4本出せるので、いろいろな形をつくれる。生き物の体の主役。' },
   N:  { name:'窒素',       num:7,  color:'#a9c4ff', shell:[2,5],      hands:'3本', note:'手を3本出せる。空気の約78%は窒素。' },
   O:  { name:'酸素',       num:8,  color:'#ffb4b4', shell:[2,6],      hands:'2本', note:'手（結合）を2本出せる。燃えるときに大活躍。' },
-  Na: { name:'ナトリウム', num:11, color:'#ffe08a', shell:[2,8,1],    hands:'電子を1こ わたしやすい', note:'やわらかい金属。水と激しく反応する（ゲームの外ではさわらないでね）。' },
+  Na: { name:'ナトリウム', num:11, color:'#ffe08a', shell:[2,8,1],    hands:'電子を1こ わたしやすい', note:'やわらかい金属。水と激しく反応する（ゲームの外ではさわらないでね）。', flame:['きいろ','#ffd21f'] },
   Mg: { name:'マグネシウム', num:12, color:'#e6edf7', shell:[2,8,2],  hands:'電子を2こ わたしやすい', note:'軽い金属。燃えるとまぶしい白い光を出す。' },
+  Si: { name:'ケイ素',     num:14, color:'#cfd6e6', shell:[2,8,4],    hands:'4本', note:'地球の岩や砂に多い元素。パソコンやスマホの部品（半導体）の材料にもなる。' },
+  P:  { name:'リン',       num:15, color:'#ffd6b8', shell:[2,8,5],    hands:'3本や5本', note:'骨や歯、DNAにもふくまれる、生き物に大切な元素。マッチの箱の側面にも使われている。' },
   S:  { name:'硫黄',       num:16, color:'#fff08a', shell:[2,8,6],    hands:'2本（水素と）', note:'黄色い固体。火山や温泉の近くで見つかる。' },
   Cl: { name:'塩素',       num:17, color:'#c8f59a', shell:[2,8,7],    hands:'電子を1こ もらいやすい', note:'黄緑色の気体。毒があるけど、ナトリウムと結びつくと食塩になる。' },
-  Ca: { name:'カルシウム', num:20, color:'#f4efe4', shell:[2,8,8,2],  hands:'電子を2こ わたしやすい', note:'骨や歯、貝がらに多い元素。じつは銀色の金属。' },
+  K:  { name:'カリウム',   num:19, color:'#e9d6ff', shell:[2,8,8,1],  hands:'電子を1こ わたしやすい', note:'やわらかい金属。バナナや野菜にも多く、体の中でも大切なはたらきをしている。', flame:['うすいむらさき','#c58cff'] },
+  Ca: { name:'カルシウム', num:20, color:'#f4efe4', shell:[2,8,8,2],  hands:'電子を2こ わたしやすい', note:'骨や歯、貝がらに多い元素。じつは銀色の金属。', flame:['だいだい（オレンジ）','#ff7a2f'] },
   Fe: { name:'鉄',         num:26, color:'#d9a184', shell:[2,8,14,2], hands:'電子を2〜3こ わたしやすい', note:'いちばん身近な金属。血液の中で酸素を運ぶヘモグロビンにも入っている。' },
+  Cu: { name:'銅',         num:29, color:'#f2a77a', shell:[2,8,18,1], hands:'電子を1〜2こ わたしやすい', note:'赤っぽい色の金属。電気をよく通すので電線に使われる。10円玉の主な材料でもある。', flame:['あおみどり','#2fe0b0'] },
 };
 
 // 合成レシピ（科学的に意味のある組み合わせのみ）
@@ -252,6 +275,18 @@ window.RECIPES = [
     layout:[['Fe',34,40],['Fe',66,40],['O',50,26],['O',26,66],['O',74,66]], bonds:[[0,2,'ion'],[1,2,'ion'],[0,3,'ion'],[1,4,'ion']] },
   { id:'r_eth', need:{C:2,H:6,O:1}, cond:['heat','press'], out:'m_ethanol', bond:'共有結合', hint:'炭素2・水素6・酸素1。工場では熱と圧力で…', condMsg:'工場では、熱（🔥）と圧力（⬇）を使ってつくるよ。お酒のアルコールは、酵母が糖からつくるんだ。',
     layout:[['C',30,52],['C',50,46],['O',68,54],['H',16,40],['H',18,66],['H',32,28],['H',48,24],['H',52,70],['H',84,44]], bonds:[[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1],[1,6,1],[1,7,1],[2,8,1]] },
+  { id:'r_kcl', need:{K:1,Cl:1}, cond:[], out:'m_kcl', bond:'イオン結合', energy:'熱が出る反応（とても激しい）', hint:'Naとにた子と、塩素',
+    layout:[['K',38,50],['Cl',62,50]], bonds:[[0,1,'ion']] },
+  { id:'r_sio2', need:{Si:1,O:2}, cond:['heat'], out:'m_sio2', bond:'共有結合（立体的な結晶）', energy:'熱が出る反応', hint:'ケイ素と酸素2こ。熱すると…', condMsg:'ケイ素は、高い温度（🔥）で酸素と結びつくよ。',
+    layout:[['O',26,50],['Si',50,50],['O',74,50]], bonds:[[0,1,1],[1,2,1]] },
+  { id:'r_cuo', need:{Cu:1,O:1}, cond:['heat'], out:'m_cuo', bond:'イオン結合', energy:'熱が出る反応（酸化）', hint:'銅を空気中で熱すると…', condMsg:'銅は、熱（🔥）すると空気中の酸素と結びつくよ。',
+    layout:[['Cu',38,50],['O',62,50]], bonds:[[0,1,'ion']] },
+  { id:'r_nahco3', need:{Na:1,H:1,C:1,O:3}, cond:['water'], out:'m_nahco3', bond:'イオン結合＋共有結合', hint:'おかし作りのあの粉。水の中でつくられる', condMsg:'重曹は、水（💧）の中の反応でつくられるよ。工場では食塩水・アンモニア・二酸化炭素を使っているんだ。',
+    layout:[['Na',18,50],['C',58,50],['O',58,26],['O',40,68],['O',76,68],['H',88,80]], bonds:[[0,3,'ion'],[1,2,2],[1,3,1],[1,4,1],[4,5,1]] },
+  { id:'r_h3po4', need:{H:3,P:1,O:4}, cond:['water'], out:'m_h3po4', bond:'共有結合', hint:'リンのまわりに酸素4こ、水素3こ', condMsg:'リン酸は、リンの酸化物を水（💧）にとかしてつくるよ。',
+    layout:[['P',50,50],['O',50,24],['O',28,62],['O',72,62],['O',50,76],['H',14,52],['H',86,52],['H',50,92]], bonds:[[0,1,2],[0,2,1],[0,3,1],[0,4,1],[2,5,1],[3,6,1],[4,7,1]] },
+  { id:'r_cuso4', need:{Cu:1,S:1,O:4}, cond:['water'], out:'m_cuso4', bond:'イオン結合＋共有結合', hint:'銅と硫黄と酸素4こ。水があると青く…', condMsg:'青い結晶になるには、水（💧）が必要なんだ。',
+    layout:[['Cu',20,50],['S',60,50],['O',60,26],['O',40,64],['O',80,64],['O',60,76]], bonds:[[0,3,'ion'],[1,2,2],[1,3,1],[1,4,1],[1,5,2]] },
   { id:'r_he', need:{He:1}, cond:[], out:'m_he', bond:'結合しない（単原子分子）', hint:'だれとも手をつながない子が、ひとりで…', single:true,
     layout:[['He',50,50]], bonds:[] },
   { id:'r_dia', need:{C:4}, cond:['heat','press'], out:'m_diamond', bond:'共有結合（立体的な結晶）', energy:'ものすごい高温・高圧が必要', hint:'炭素をぎゅーっと、あつく…', exact:true,
@@ -293,7 +328,7 @@ window.ISLAND_ITEMS = [
 window.ITEM_BY_ID = Object.fromEntries(ISLAND_ITEMS.map(i => [i.id, i]));
 window.UPGRADE_COST = [0, 0, 60, 150];       // Lv2へ 60pt / Lv3へ 150pt
 window.ISLAND_SIZES = [null, { name:'小さな島', price:0 }, { name:'ひろい島', price:300 }, { name:'大きな島', price:800 }];
-window.SEED_PRICE = { H:10, He:25, C:15, N:20, O:15, Na:30, Mg:30, S:25, Cl:30, Ca:30, Fe:35 };
+window.SEED_PRICE = { H:10, He:25, Li:35, C:15, N:20, O:15, Na:30, Mg:30, Si:30, P:30, S:25, Cl:30, K:30, Ca:30, Fe:35, Cu:35 };
 window.POINT_RULES = { task:10, bath:30, bathPerDay:3, runPer100m:10, runNoGpsPerMin:2 };
 
 window.CATEGORIES = [
